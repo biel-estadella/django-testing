@@ -6,10 +6,6 @@ from django.urls import reverse
 
 from .models import Question
 
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from selenium.webdriver.common.by import By
-from selenium.webdriver.firefox.webdriver import WebDriver
-
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
         """
