@@ -3,6 +3,8 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import generic
+import random
+from django.http import HttpResponse
 
 from .models import Choice, Question
 
@@ -44,4 +46,12 @@ def vote(request, question_id):
         # with POST data. This prevents data from being posted twice if a
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
-    
+
+#part de dani 
+def motivation(request):
+    phrases = [
+        "Never stop learning!",
+        "Keep coding and stay curious!",
+        "Errors are proof that you are trying.",
+    ]
+    return HttpResponse(random.choice(phrases))    
