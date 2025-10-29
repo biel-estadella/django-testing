@@ -1,0 +1,27 @@
+[33mc4db71a[m[33m ([m[1;36mHEAD -> [m[1;32mmain[m[33m)[m UI: Mostrar la data de la darrera votació a la pàgina de resultats, he modificat el results.html
+[33m4700550[m Fix: Eliminar referències al ResponseTimeMiddleware ja que no s'ha implementat
+[33m647d493[m Migration: Crear migració per al nou camp last_voted
+[33m59dbb1e[m Migration: Crear migració per al nou camp last_voted
+[33m00c4f1d[m Feat: Afegir el camp last_voted al model Choice per registrar l'última votació
+[33m994d1bc[m Feat: Implementar ResponseTimeMiddleware per mostrar temps en HTML
+[33mb507af8[m Test: Crear prova per ResponseTimeMiddleware a polls/tests.py
+[33m6e7e5c7[m Config: Registrar ResponseTimeMiddleware a la llista MIDDLEWARE el arxiu es troba a profesite/setting.py
+[33mf67af17[m Feat: Implementar ResponseTimeMiddleware, he creat el arxiu middleware.py dins de la carpeta de profesite
+[33m62ed158[m[33m ([m[1;31mupstream/main[m[33m)[m Fix: treure imports no necessaris
+[33ma2a82e8[m Afegir tests segons la part5 del tutorial
+[33m77035b0[m Fix: importar datetime a models.py
+[33mfe6f96f[m Afegir instruccions per la instal·lació al README
+[33mb677713[m Usar generic views
+[33ma69a84a[m Afegir el form i la gestió de vots
+[33maededd9[m Afegir Choice al panell de control
+[33mb0842d6[m Canviar configuració d'urls amb el nom de l'app
+[33m693fa94[m Afegir opcions al template de detail
+[33m4b61d9d[m Usar la configuració d'urls pels enllaços
+[33m8905c5e[m Captar error 404
+[33m3c368fc[m Afegir un template per a l'índex de polls
+[33m11ce9a0[m Afegir Question al panell de control
+[33me1cfe27[m Configurar i crear primers models.
+[33m0fc7987[m Crear app polls i afegir la vista inicial
+[33m161d9a4[m Iniciar projecte Django profesite
+[33m404baa7[m Afegir fitxer de dependències
+[33m869e8b9[m Initial commit
