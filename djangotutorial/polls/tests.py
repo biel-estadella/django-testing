@@ -133,10 +133,10 @@ class ServerTimeViewTests(TestCase):
 
         content = response.content.decode('utf-8')
 
-        # 1️⃣ Comprovar que hi ha el títol correcte
+        # 1 Comprovar que hi ha el títol correcte
         self.assertIn("Hora actual del servidor", content)
 
-        # 2️⃣ Comprovar que hi ha una data/hora en format esperat
+        # 2 Comprovar que hi ha una data/hora en format esperat
         pattern = r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}"
         match = re.search(pattern, content)
         self.assertIsNotNone(match, "No s’ha trobat una data/hora vàlida al contingut.")
