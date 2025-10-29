@@ -122,3 +122,13 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+class AboutPageTest(TestCase):
+    def test_about_status_code(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_about_template_used(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, "polls/about.html")
