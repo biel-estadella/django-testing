@@ -1,0 +1,27 @@
+
+/* Aquest és el contenidor (el <p>) */
+.timestamp {
+    /* Lletra neta */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    
+    /* Movem l'etiqueta a la dreta */
+    text-align: right;
+    
+    /* Espai sota l'etiqueta */
+    margin-bottom: 20px;
+    margin-right: 10px;
+}
+
+/* Aquesta és la "píndola" (el <span> de dins) */
+.timestamp span {
+    background-color: #f1f5f9; /* Un fons gris-blau molt suau */
+    color: #475569;            /* Un color de text gris fosc (slate) */
+    
+    padding: 6px 12px;         /* Espaiat intern (vertical i horitzontal) */
+    border-radius: 16px;       /* Cantonades ben arrodonides per fer la "píndola" */
+    font-size: 0.85em;         /* Lletra una mica més petita */
+    font-weight: 500;          /* Un pèl més de gruix a la lletra */
+}
+
+
+/* ... la resta del teu CSS (p.ex. 'li a { color: green; }') ... */
