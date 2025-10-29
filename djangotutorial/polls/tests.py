@@ -1,10 +1,15 @@
 import datetime
 
-from django.test import TestCase
+
 from django.utils import timezone
 from django.urls import reverse
 
 from .models import Question
+
+from django.test import TestCase, override_settings # Importem TestCase i override_settings
+from profesite.middleware import ResponseTimeMiddleware # Importem el teu Middleware
+import time # Necessari per comprovar el temps
+
 
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
@@ -122,3 +127,43 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+    @override_settings(MIDDLEWARE=['profesite.middleware.ResponseTimeMiddleware'])
+
+@override_settings(MIDDLEWARE=['profesite.middleware.ResponseTimeMiddleware'])
+class ResponseTimeMiddlewareTest(TestCase):
+    """
+    Comprova que ResponseTimeMiddleware afegeix el header de temps de càrrega.
+    """
+
+    def test_response_time_header_added(self):
+        """
+        Verifica que el header 'X-Response-Time' existeix a la resposta HTTP,
+        i que conté un valor numèric vàlid.
+        """
+        
+        # 1. Obtenim una URL vàlida dins de l'app 'polls'
+        try:
+            # Utilitzem l'índex de polls
+            url = reverse('polls:index') 
+        except:
+            # Si no hi ha 'polls:index', podríem utilitzar una URL segura com la de l'admin
+            url = reverse('admin:index') 
+            
+        # Fem la petició HTTP GET
+        response = self.client.get(url)
+
+        # 2. Comprovem l'estat i el header
+        self.assertEqual(response.status_code, 200)
+
+        # Assegurem que el nostre header està present a la resposta
+        self.assertIn('X-Response-Time', response.headers)
+        
+        # 3. Validem el valor (que sigui un número de temps positiu)
+        try:
+            time_value_str = response.headers['X-Response-Time'].replace('s', '')
+            time_value = float(time_value_str)
+        except ValueError:
+            self.fail("El valor del header no és un número de temps vàlid.")
+
+        # El temps ha de ser superior a zero
+        self.assertGreater(time_value, 0.0)
