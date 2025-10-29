@@ -101,6 +101,26 @@ class QuestionIndexViewTests(TestCase):
             [question2, question1],
         )
 
+    # NOU: AFEGIT AQUEST TEST PER LA FUNCIONALITAT DE L'HORA
+    def test_index_view_has_current_time(self):
+        """
+        La pàgina d'índex ha de tenir una variable 'current_time' al context.
+        """
+        response = self.client.get(reverse("polls:index"))
+        
+        # 1. Comprovem que 'current_time' existeix al context
+        self.assertIn("current_time", response.context)
+        
+        # 2. Comprovem que el valor és (aproximadament) el temps actual
+        ara = timezone.now()
+        self.assertAlmostEqual(
+            response.context["current_time"], 
+            ara, 
+            delta=datetime.timedelta(seconds=1) # Donem 1 segon de marge
+        )
+    # FI DE L'ADDICIÓ
+
+
 class QuestionDetailViewTests(TestCase):
     def test_future_question(self):
         """
