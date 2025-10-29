@@ -52,3 +52,22 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
+from django.db.models import Sum
+
+def stats(request):
+    """Mostra estadístiques bàsiques de les enquestes"""
+    total_questions = Question.objects.count()
+    total_votes = Choice.objects.aggregate(total=Sum("votes"))["total"] or 0
+    most_voted_question = (
+        Question.objects.annotate(total_votes=Sum("choice__votes"))
+        .order_by("-total_votes")
+        .first()
+    )
+
+    context = {
+        "total_questions": total_questions,
+        "total_votes": total_votes,
+        "most_voted_question": most_voted_question,
+    }
+
+    return render(request, "polls/stats.html", context)
