@@ -122,3 +122,33 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+
+class StatsViewTests(TestCase):
+    def test_stats_page_exists_and_uses_correct_template(self):
+        """
+        La pàgina d'estadístiques ha d'existir (retornar un 200)
+        i fer servir la plantilla 'polls/stats.html'.
+        """
+        response = self.client.get(reverse("polls:stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "polls/stats.html")
+
+    def test_stats_page_displays_correct_counts(self):
+        """
+        La pàgina d'estadístiques ha de mostrar el recompte correcte
+        de preguntes i opcions.
+        """
+        # Creem una pregunta amb 2 opcions
+        q = Question.objects.create(question_text="Test question", pub_date=timezone.now())
+        q.choice_set.create(choice_text="Choice 1", votes=0)
+        q.choice_set.create(choice_text="Choice 2", votes=0)
+
+        response = self.client.get(reverse("polls:stats"))
+
+        # Comprovem que el context enviat a la plantilla sigui correcte
+        self.assertEqual(response.context["total_questions"], 1)
+        self.assertEqual(response.context["total_choices"], 2)
+
+        # Comprovem que aquests números apareixen a l'HTML
+        self.assertContains(response, "Total de Preguntes: 1")
+        self.assertContains(response, "Total d'Opcions: 2")

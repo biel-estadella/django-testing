@@ -52,3 +52,12 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
+def stats_view(request):
+    total_questions = Question.objects.count()
+    total_choices = Choice.objects.count()
+
+    context = {
+        "total_questions": total_questions,
+        "total_choices": total_choices,
+    }
+    return render(request, "polls/stats.html", context)
