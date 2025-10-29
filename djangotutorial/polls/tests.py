@@ -165,5 +165,5 @@ class ResponseTimeMiddlewareTest(TestCase):
         except ValueError:
             self.fail("El valor del header no és un número de temps vàlid.")
 
-        # El temps ha de ser superior a zero..
+        # El temps ha de ser superior a zero...
         self.assertGreater(time_value, 0.0)
