@@ -127,43 +127,28 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
-    @override_settings(MIDDLEWARE=['profesite.middleware.ResponseTimeMiddleware'])
 
-@override_settings(MIDDLEWARE=['profesite.middleware.ResponseTimeMiddleware'])
-class ResponseTimeMiddlewareTest(TestCase):
-    """
-    Comprova que ResponseTimeMiddleware afegeix el header de temps de càrrega.
-    """
 
-    def test_response_time_header_added(self):
+class ChoiceModelLastVotedTest(TestCase):
+    
+    def test_last_voted_updates_on_vote(self):
         """
-        Verifica que el header 'X-Response-Time' existeix a la resposta HTTP,
-        i que conté un valor numèric vàlid.
+        Comprova que el camp last_voted s'actualitza després de guardar un vot.
         """
+        from .models import Question
+        import time # El necessitem per crear una petita diferència de temps
         
-        # 1. Obtenim una URL vàlida dins de l'app 'polls'
-        try:
-            # Utilitzem l'índex de polls
-            url = reverse('polls:index') 
-        except:
-            # Si no hi ha 'polls:index', podríem utilitzar una URL segura com la de l'admin
-            url = reverse('admin:index') 
-            
-        # Fem la petició HTTP GET
-        response = self.client.get(url)
-
-        # 2. Comprovem l'estat i el header
-        self.assertEqual(response.status_code, 200)
-
-        # Assegurem que el nostre header està present a la resposta
-        self.assertIn('X-Response-Time', response.headers)
+        # 1. Creem una pregunta
+        q = Question.objects.create(question_text="Test votació", pub_date=timezone.now())
+        c = q.choice_set.create(choice_text="Opció A")
         
-        # 3. Validem el valor (que sigui un número de temps positiu)
-        try:
-            time_value_str = response.headers['X-Response-Time'].replace('s', '')
-            time_value = float(time_value_str)
-        except ValueError:
-            self.fail("El valor del header no és un número de temps vàlid.")
-
-        # El temps ha de ser superior a zero....
-        self.assertGreater(time_value, 0.0)
+        # 2. Guardem la data inicial del camp
+        initial_time = c.last_voted
+        
+        # 3. Simulem un vot (incrementem el comptador i guardem)
+        time.sleep(0.005) # Esperem 5 milisegons per assegurar-nos que el temps canvia
+        c.votes += 1
+        c.save() # L'auto_now=True ha d'actualitzar last_voted
+        
+        # 4. Comprovem que la nova data és posterior a la inicial
+        self.assertGreater(c.last_voted, initial_time)
