@@ -146,3 +146,24 @@ class StatsViewTests(TestCase):
         self.assertContains(response, "Total de preguntes: 2")
         self.assertContains(response, "Total de vots: 10")
         self.assertContains(response, "Pregunta amb més vots: \"Pregunta 1\"")
+
+from django.test import LiveServerTestCase
+import requests
+from .models import Question, Choice
+
+class StatsLiveServerTest(LiveServerTestCase):
+    def setUp(self):
+        # Crear preguntes i opcions amb vots
+        q1 = Question.objects.create(question_text="Pregunta 1", pub_date=timezone.now())
+        Choice.objects.create(question=q1, choice_text="Sí", votes=5)
+        Choice.objects.create(question=q1, choice_text="No", votes=3)
+
+    def test_stats_page_loads(self):
+        # Obtenir la URL completa del live server
+        url = self.live_server_url + reverse("polls:stats")
+        response = requests.get(url)
+        self.assertEqual(response.status_code, 200)
+        # Comprovar que el contingut esperat està present
+        self.assertIn("Total de preguntes: 1", response.text)
+        self.assertIn("Total de vots: 8", response.text)
+        self.assertIn('Pregunta amb més vots: "Pregunta 1"', response.text)
