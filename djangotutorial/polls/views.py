@@ -4,8 +4,8 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import generic
 from django.utils import timezone
-
 from .models import Choice, Question
+
 
 class IndexView(generic.ListView):
     
@@ -52,3 +52,13 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
+from django.shortcuts import render
+
+def menu(request):
+    """Mostra un menú de navegació senzill."""
+    items = [
+        {"name": "Inici", "url": "/"},
+        {"name": "Vots", "url": "/polls/"},
+        {"name": "Estadístiques", "url": "/stats/"},
+    ]
+    return render(request, "polls/menu.html")

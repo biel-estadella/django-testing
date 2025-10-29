@@ -122,3 +122,19 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+from django.test import TestCase
+from django.urls import reverse
+
+class MenuViewTests(TestCase):
+    def test_menu_status_code(self):
+        """Comprova que la vista del menú respon correctament."""
+        response = self.client.get(reverse("polls:menu"))  # <- namespace afegit
+        self.assertEqual(response.status_code, 200)
+
+    def test_menu_contains_expected_links(self):
+        """Comprova que el menú conté els enllaços principals."""
+        response = self.client.get(reverse("polls:menu"))  # <- namespace afegit
+        html = response.content.decode("utf-8")
+        self.assertIn("Inici", html)
+        self.assertIn("Vots", html)
+        self.assertIn("Estadístiques", html)
