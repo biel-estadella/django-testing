@@ -1,9 +1,28 @@
-{% if latest_question_list %}
-    <ul>
-    {% for question in latest_question_list %}
-        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
-    {% endfor %}
-    </ul>
-{% else %}
-    <p>No polls are available.</p>
-{% endif %}
+{% load static %}
+
+<head>
+  <meta charset="UTF-8">
+  <title>Enquestes</title>
+  <!-- 1. Enllacem amb l'arxiu CSS -->
+  <link rel="stylesheet" href="{% static 'polls/style.css' %}">
+</head>
+
+<body>
+
+    <!-- 2. Aquesta és la teva funcionalitat (data i hora) -->
+    <p class="timestamp">
+      <span>Pàgina carregada el: {{ current_time }}</span>
+    </p>
+    
+    <!-- 3. Aquest és el codi que ja tenies (la llista) -->
+    {% if latest_question_list %}
+        <ul>
+        {% for question in latest_question_list %}
+            <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No polls are available.</p>
+    {% endif %}
+
+</body>
