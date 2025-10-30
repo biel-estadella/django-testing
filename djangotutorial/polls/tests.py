@@ -121,7 +121,9 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
-""""""
+###
+#De Jaume
+###
 STATISTICS_URL = reverse('polls:statistics')
 
 class StatisticsViewTests(TestCase):
@@ -150,3 +152,65 @@ class StatisticsViewTests(TestCase):
         # Comprovem només el text descriptiu, ja que el valor '0' es pot comprovar amb el context
         self.assertContains(response, 'Total de Preguntes:')
         self.assertContains(response, 'Total de Vots Emesos:')
+
+"""Pas 5 LiveServerTestCase"""
+from django.test import LiveServerTestCase, Client
+from datetime import timedelta
+import requests
+
+def create_question(question_text, days):
+    """Crea una pregunta amb la data donada."""
+    time = timezone.now() + timedelta(days=days)
+    return Question.objects.create(question_text=question_text, pub_date=time)
+
+class VotingFlowLiveTest(LiveServerTestCase):
+    """
+    Prova que la votació en el servidor en viu funciona correctament.
+    """
+    
+    def test_successful_vote_redirection(self):
+        """
+        Simula una petició POST de votació i comprova la redirecció a la pàgina de resultats.
+        """
+        # --- 1. SETUP DE DADES ---
+        # Crea una pregunta amb dues opcions
+        question = create_question("Quin és el teu color preferit?", days=-5)
+        choice_1 = question.choice_set.create(choice_text='Blau', votes=0)
+        choice_2 = question.choice_set.create(choice_text='Vermell', votes=0)
+        
+        # Obté la URL de votació de la pregunta
+        vote_url_path = reverse('polls:vote', args=(question.id,))
+        
+        # Construeix la URL completa utilitzant el LiveServerTestCase
+        full_vote_url = self.live_server_url + vote_url_path 
+        
+        # --- 2. SIMULACIÓ DE VOTACIÓ (amb la biblioteca requests) ---
+       
+        # Instancia el Client
+        client = Client()
+       
+        # Dades del formulari: enviem l'ID de la segona opció (choice_2)
+        vote_data = {'choice': str(choice_2.id)}
+        
+        # Utilitza el client per fer el POST a la URL COMPLETA del servidor en viu
+        # El client gestiona automàticament el CSRF i les cookies.
+        response = client.post(full_vote_url, data=vote_data, follow=False)
+        
+        # --- 3. ASSERTIONS (Comprovacions) ---
+        
+        # Comprova que el servidor respon amb una redirecció (Codi 302)
+        # Això vol dir que el vot ha estat processat correctament
+        self.assertEqual(response.status_code, 302)
+        
+        # Comprova que la redirecció envia l'usuari a la pàgina de resultats
+        expected_redirect_path = reverse('polls:results', args=(question.id,))
+        self.assertTrue(response.headers['Location'].endswith(expected_redirect_path))
+        
+        # (Opcional) Comprova que el vot s'ha registrat a la base de dades
+        choice_2.refresh_from_db()
+        self.assertEqual(choice_2.votes, 1)
+    
+"""Pas 5 LiveServerTestCase"""
+###
+#De Jaume
+###
