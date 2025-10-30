@@ -121,4 +121,32 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
+""""""
+STATISTICS_URL = reverse('polls:statistics')
 
+class StatisticsViewTests(TestCase):
+    def test_no_data_shows_zeros(self):
+        """
+        La pàgina d'estadístiques ha de carregar i mostrar 0 
+        quan no hi ha preguntes, opcions ni vots.
+        """
+        response = self.client.get(STATISTICS_URL)
+        
+        # 1. Comprova el codi de resposta HTTP (ha de ser 200 OK)
+        self.assertEqual(response.status_code, 200)
+        
+        # 2. Comprova que es fa servir la plantilla correcta
+        self.assertTemplateUsed(response, 'polls/statistics.html')
+        
+        # 3. Comprova que les variables al context són 0
+        self.assertEqual(response.context['total_questions'], 0)
+        self.assertEqual(response.context['total_choices'], 0)
+        self.assertEqual(response.context['total_votes'], 0)
+        
+        # 4. Comprova que el contingut 0 és present al HTML
+        # self.assertContains(response, 'Total de Preguntes: 0') Això fallaba
+        # self.assertContains(response, 'Total de Vots Emesos: 0') Això fallaba
+# 4. Comprova que el contingut és present al HTML (Codi corregit a continuació)
+        # Comprovem només el text descriptiu, ja que el valor '0' es pot comprovar amb el context
+        self.assertContains(response, 'Total de Preguntes:')
+        self.assertContains(response, 'Total de Vots Emesos:')

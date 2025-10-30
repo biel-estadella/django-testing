@@ -7,6 +7,24 @@ from django.utils import timezone
 
 from .models import Choice, Question
 
+"""Canvis Jaume"""
+from django.shortcuts import render
+from .models import Question, Choice
+from django.db.models import Sum
+
+def statics(request):
+    total_questions = Question.objects.count()
+    total_choices = Choice.objects.count()
+    total_votes = Choice.objects.aggregate(Sum('votes'))['votes__sum'] or 0
+
+    context = {
+        'total_questions' : total_questions,
+        'total_choices': total_choices,
+        'total_votes': total_votes,
+    }
+    return render(request, 'polls/statistics.html', context)
+"""Canvis Jaume"""
+
 class IndexView(generic.ListView):
     
     template_name = "polls/index.html"
