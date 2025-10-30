@@ -1,9 +1,20 @@
-{% if latest_question_list %}
-    <ul>
-    {% for question in latest_question_list %}
-        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
-    {% endfor %}
-    </ul>
-{% else %}
-    <p>No polls are available.</p>
-{% endif %}
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <title>Inici - Enquestes</title>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="{% url 'polls:index' %}">Inici</a></li>
+            <li><a href="#">Enquestes</a></li>
+            <li><a href="#">Resultats</a></li>
+            <li><a href="/admin/">Administració</a></li>
+        </ul>
+    </nav>
+
+    <h1>Benvingut al menú principal</h1>
+</body>
+</html>
+
