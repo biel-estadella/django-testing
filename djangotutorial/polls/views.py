@@ -29,7 +29,8 @@ class IndexView(generic.ListView):
     
 
 class DetailView(generic.DetailView):
-    model = Question def get_context_data(self, **kwargs):
+    model = Question 
+    def get_context_data(self, **kwargs):
         """
         Afegeix variables extra al context del template.
         """
