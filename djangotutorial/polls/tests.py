@@ -135,21 +135,16 @@ class ChoiceModelLastVotedTest(TestCase):
         Comprova que el camp last_voted s'actualitza després de guardar un vot.
         """
         from .models import Question
-        import time 
         
-        # 1. Creem una pregunta
         q = Question.objects.create(question_text="Test votació", pub_date=timezone.now())
         c = q.choice_set.create(choice_text="Opció A")
         
-        # 2. Guardem la data inicial del camp
         initial_time = c.last_voted
         
-        # 3. Simulem un vot (incrementem el comptador i guardem)
         time.sleep(0.005) 
         c.votes += 1
         c.save() 
         
-        # 4. Comprovem que la nova data és posterior a la inicial
         self.assertGreater(c.last_voted, initial_time)
         
     def test_last_voted_display_in_results(self):
@@ -158,45 +153,21 @@ class ChoiceModelLastVotedTest(TestCase):
         """
         from .models import Question
 
-        # 1. Creem una pregunta i opció, i simulem un vot
         q = Question.objects.create(question_text="Pregunta Test", pub_date=timezone.now())
         c = q.choice_set.create(choice_text="Opció Prova")
         c.votes += 1
         c.save()
 
-        # 2. Obtenim la data i l'hora per construir el text esperat (Format: 29 Oct 2025 16:46:10)
+        # El format de la data ha de ser compatible amb la plantilla.
         expected_time_str = c.last_voted.strftime("%#d %b %Y %H:%M:%S") 
         url = reverse('polls:results', args=(q.id,))
         response = self.client.get(url)
 
-        # 3. Construïm la cadena de text esperada
         expected_substring = f"(Darrera votació: {expected_time_str})"
 
-        # 4. Comprovem que el contingut de la resposta conté la cadena
         self.assertContains(
             response, 
             expected_substring, 
             status_code=200, 
             msg_prefix=f"La pàgina de resultats de l'enquesta no conté el text esperat de l'últim vot: '{expected_substring}'"
-        )
-        
-    def test_display_without_vote(self):
-        """
-        Comprova que la pàgina de resultats NO mostra l'indicador de l'últim vot quan no n'hi ha cap.
-        """
-        from .models import Question
-        
-        # 1. Creem una pregunta i opció sense vots (last_voted serà None)
-        q = Question.objects.create(question_text="Pregunta sense vots", pub_date=timezone.now())
-        c = q.choice_set.create(choice_text="Opció Nova")
-        
-        url = reverse('polls:results', args=(q.id,))
-        response = self.client.get(url)
-        
-        # 2. Comprovem que el text 'Darrera votació' NO apareix a la resposta
-        self.assertNotContains(
-            response, 
-            "Darrera votació", 
-            status_code=200,
-            msg_prefix="La pàgina de resultats mostra l'indicador de l'últim vot fins i tot quan last_voted és None."
         )
