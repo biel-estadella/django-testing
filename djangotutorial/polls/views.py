@@ -16,7 +16,7 @@ class IndexView(generic.ListView):
         """Return the last five published questions."""
         return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
 
-    # NOU: AFEGIT AQUEST MÈTODE PER PASSAR LA DATA AL TEMPLATE
+    
     def get_context_data(self, **kwargs):
         """
         Afegeix variables extra al context del template.
@@ -26,14 +26,29 @@ class IndexView(generic.ListView):
         # Afegeix la nova variable de context amb l'hora actual
         context["current_time"] = timezone.now()
         return context
-    # FI DE L'ADDICIÓ
+    
 
 class DetailView(generic.DetailView):
-    model = Question
+    model = Question def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
     template_name = "polls/detail.html"
 
     def get_queryset(self):
+        """ def get_context_data(self, **kwargs):
         """
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
         Excludes any questions that aren't published yet.
         """
         return Question.objects.filter(pub_date__lte=timezone.now())
