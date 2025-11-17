@@ -132,3 +132,11 @@ class AboutPageTest(TestCase):
         url = reverse("polls:about")
         response = self.client.get(url)
         self.assertTemplateUsed(response, "polls/about.html")
+
+    def test_about_contains_expected_text(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertContains(
+            response,
+            "Página «About» de la aplicación de votaciones del tutorial de Django."
+        )

@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import generic
 from django.utils import timezone
-
+from django.views.generic import TemplateView
 from .models import Choice, Question
 
 class IndexView(generic.ListView):
@@ -51,6 +51,6 @@ def vote(request, question_id):
         # with POST data. This prevents data from being posted twice if a
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
-    
-def about(request):
-    return render(request, 'polls/about.html')
+
+class AboutView(TemplateView):
+    template_name = "polls/about.html"
