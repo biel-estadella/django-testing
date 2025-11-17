@@ -6,6 +6,10 @@ from django.urls import reverse
 
 from .models import Question
 
+from django.test import LiveServerTestCase
+import urllib.request
+
+
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
         """
@@ -152,3 +156,46 @@ class StatsViewTests(TestCase):
         # Comprovem que aquests números apareixen a l'HTML
         self.assertContains(response, "Total de Preguntes: 1")
         self.assertContains(response, "Total d'Opcions: 2")
+
+    def test_stats_page_with_empty_db(self):
+        """
+        La pàgina d'estadístiques ha de funcionar correctament (retornar 200
+        i mostrar zeros) quan no hi ha dades a la base de dades.
+        """
+        # No creem cap pregunta ni opció (BD buida per defecte al test)
+        
+        response = self.client.get(reverse("polls:stats"))
+        
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de Preguntes: 0")
+        self.assertContains(response, "Total d'Opcions: 0")
+        
+        # Opcional: Comprovar el context també
+        self.assertEqual(response.context["total_questions"], 0)
+        self.assertEqual(response.context["total_choices"], 0)
+
+
+class AdminLiveTests(LiveServerTestCase):
+    def test_admin_login_page_loads_on_live_server(self):
+        """
+        Comprova que la pàgina de login de l'admin es carrega
+        correctament quan s'hi accedeix des d'un client HTTP real
+        a través del servidor de proves.
+        """
+        # Construïm la URL completa cap a la pàgina de login de l'admin
+        admin_url = self.live_server_url + '/admin/login/'
+
+        print(f"\n[LiveServerTest] Provant URL: {admin_url}")
+
+        try:
+            response = urllib.request.urlopen(admin_url)
+
+            # Comprovem que el servidor real ha respost amb un 200 OK
+            self.assertEqual(response.getcode(), 200)
+
+            # Comprovem que el contingut (en bytes) conté el títol esperat
+            self.assertIn(b"Django administration", response.read())
+
+        except Exception as e:
+            # Si falla, fem que el test falli amb un missatge clar
+            self.fail(f"No s'ha pogut obrir la URL de l'admin: {e}")
