@@ -1,10 +1,13 @@
 import datetime
+import requests
 
-from django.test import TestCase
+from django.test import TestCase, LiveServerTestCase
 from django.utils import timezone
 from django.urls import reverse
+from django.db.models import Sum
 
-from .models import Question
+from .models import Question, Choice
+
 
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
@@ -33,6 +36,7 @@ class QuestionModelTests(TestCase):
         time = timezone.now() - datetime.timedelta(hours=23, minutes=59, seconds=59)
         recent_question = Question(pub_date=time)
         self.assertIs(recent_question.was_published_recently(), True)
+
 
 def create_question(question_text, days):
     """
@@ -101,6 +105,7 @@ class QuestionIndexViewTests(TestCase):
             [question2, question1],
         )
 
+
 class QuestionDetailViewTests(TestCase):
     def test_future_question(self):
         """
@@ -122,8 +127,6 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
-from django.db.models import Sum
-from .models import Choice
 
 class StatsViewTests(TestCase):
     def test_stats_view_no_data(self):
@@ -145,11 +148,8 @@ class StatsViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Total de preguntes: 2")
         self.assertContains(response, "Total de vots: 10")
-        self.assertContains(response, "Pregunta amb més vots: \"Pregunta 1\"")
+        self.assertContains(response, 'Pregunta amb més vots: "Pregunta 1"')
 
-from django.test import LiveServerTestCase
-import requests
-from .models import Question, Choice
 
 class StatsLiveServerTest(LiveServerTestCase):
     def setUp(self):

@@ -1,14 +1,14 @@
-{% extends "polls/base.html" %}
+<h1>Estadístiques de les enquestes</h1>
 
-{% block content %}
-  <h1>Estadístiques de les enquestes</h1>
-  <ul>
+<ul>
     <li>Total de preguntes: {{ total_questions }}</li>
     <li>Total de vots: {{ total_votes }}</li>
+
     {% if most_voted_question %}
       <li>Pregunta amb més vots: "{{ most_voted_question.question_text }}" ({{ most_voted_question.total_votes }} vots)</li>
     {% else %}
       <li>Encara no hi ha cap vot registrat.</li>
     {% endif %}
-  </ul>
-{% endblock %}
+</ul>
+
+<a href="{% url 'polls:index' %}">Tornar a l'inici</a>
