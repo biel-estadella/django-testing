@@ -6,6 +6,7 @@ from django.urls import reverse
 
 from .models import Question
 
+
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
         """
@@ -96,6 +97,7 @@ class QuestionIndexViewTests(TestCase):
         question1 = create_question(question_text="Past question 1.", days=-30)
         question2 = create_question(question_text="Past question 2.", days=-5)
         response = self.client.get(reverse("polls:index"))
+        # Per defecte, Django ordena per data, el més recent primer
         self.assertQuerySetEqual(
             response.context["latest_question_list"],
             [question2, question1],
@@ -121,4 +123,3 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
-
