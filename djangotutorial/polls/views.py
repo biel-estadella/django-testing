@@ -52,12 +52,15 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
-def stats_view(request):
-    total_questions = Question.objects.count()
-    total_choices = Choice.objects.count()
+class StatsView(generic.ListView):
+    model = Question
+    template_name = "polls/statsnil.html"
+    context_object_name = "questions"
 
-    context = {
-        "total_questions": total_questions,
-        "total_choices": total_choices,
-    }
-    return render(request, "polls/statsnil.html", context)
+    def get_context_data(self, **kwargs):
+        # Obtenim el context base de la ListView
+        context = super().get_context_data(**kwargs)
+        # Afegim les nostres dades extra
+        context['total_questions'] = Question.objects.count()
+        context['total_choices'] = Choice.objects.count()
+        return context
