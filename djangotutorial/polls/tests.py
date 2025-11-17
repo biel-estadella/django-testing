@@ -6,10 +6,9 @@ from django.urls import reverse
 
 from .models import Question
 
-from django.test import TestCase, override_settings # Importem TestCase i override_settings
-from profesite.middleware import ResponseTimeMiddleware # Importem el teu Middleware
-import time # Necessari per comprovar el temps
+from django.test import TestCase, override_settings 
 
+import time 
 
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
