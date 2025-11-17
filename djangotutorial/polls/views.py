@@ -7,14 +7,11 @@ from django.utils import timezone
 
 from .models import Choice, Question
 
-from django.http import HttpResponse
-from django.utils import timezone
-
 def server_time(request):
     """Mostra l’hora actual del servidor."""
     current_time = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
     html = f"<h1>Hora actual del servidor</h1><p>{current_time}</p>"
-    return HttpResponse(html)
+    return request(html)
 
 
 class IndexView(generic.ListView):
