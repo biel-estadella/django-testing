@@ -135,7 +135,7 @@ class StatsViewTests(TestCase):
         """
         response = self.client.get(reverse("polls:stats"))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "polls/stats.html")
+        self.assertTemplateUsed(response, "polls/statsnil.html")
 
     def test_stats_page_displays_correct_counts(self):
         """

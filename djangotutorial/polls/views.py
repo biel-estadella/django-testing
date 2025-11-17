@@ -60,4 +60,4 @@ def stats_view(request):
         "total_questions": total_questions,
         "total_choices": total_choices,
     }
-    return render(request, "polls/stats.html", context)
+    return render(request, "polls/statsnil.html", context)
