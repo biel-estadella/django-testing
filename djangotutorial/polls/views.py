@@ -13,10 +13,7 @@ class IndexView(generic.ListView):
     context_object_name = "latest_question_list"
 
     def get_queryset(self):
-        """
-        Retorna les últimes cinc preguntes publicades la data de publicació 
-        de les quals és anterior o igual a l'actual.
-        """
+        """Return the last five published questions."""
         return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
 
 class DetailView(generic.DetailView):
@@ -25,7 +22,7 @@ class DetailView(generic.DetailView):
 
     def get_queryset(self):
         """
-        Exclou qualsevol pregunta que encara no s'hagi publicat.
+        Excludes any questions that aren't published yet.
         """
         return Question.objects.filter(pub_date__lte=timezone.now())
 
@@ -38,7 +35,7 @@ def vote(request, question_id):
     try:
         selected_choice = question.choice_set.get(pk=request.POST["choice"])
     except (KeyError, Choice.DoesNotExist):
-        # Torna a mostrar el formulari de votació de la pregunta.
+        # Redisplay the question voting form.
         return render(
             request,
             "polls/detail.html",
@@ -48,12 +45,11 @@ def vote(request, question_id):
             },
         )
     else:
-        # Utilitza F() per evitar condicions de carrera i assegurar-se
-        # que l'actualització es fa directament a la base de dades.
         selected_choice.votes = F("votes") + 1
         selected_choice.save()
-        # Sempre retorna un HttpResponseRedirect després de tractar
-        # amb èxit les dades POST.
+        # Always return an HttpResponseRedirect after successfully dealing
+        # with POST data. This prevents data from being posted twice if a
+        # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
 class StatsView(generic.TemplateView):
@@ -62,20 +58,15 @@ class StatsView(generic.TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        # 1. Total de preguntes
         total_questions = Question.objects.count()
-        
-        # 2. Total de vots (suma de tots els vots de totes les opcions)
         total_votes = Choice.objects.aggregate(total=Sum("votes"))["total"] or 0
 
-        # 3. Pregunta amb més vots
         most_voted_question = (
             Question.objects.annotate(total_votes=Sum("choice__votes"))
             .order_by("-total_votes")
             .first()
         )
 
-        # Actualitzem el context amb les estadístiques
         context.update({
             "total_questions": total_questions,
             "total_votes": total_votes,
