@@ -52,3 +52,19 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
+import random
+from django.http import HttpResponse
+
+def motivation(request):
+    """
+    Muestra una frase motivadora aleatoria.
+    """
+    frases = [
+        "¡Nunca es tarde para aprender Django!",
+        "Los errores son solo pasos hacia el éxito.",
+        "Cada test que pasa, un programador sonríe.",
+        "Keep calm and code in Python 🐍",
+        "Tu código vale más que mil excusas."
+    ]
+    frase = random.choice(frases)
+    return HttpResponse(f"<h2>{frase}</h2>")
