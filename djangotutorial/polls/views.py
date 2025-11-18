@@ -8,6 +8,7 @@ from django.utils import timezone
 from .models import Choice, Question
 
 class IndexView(generic.ListView):
+    
     template_name = "polls/index.html"
     context_object_name = "latest_question_list"
 
@@ -34,7 +35,7 @@ def vote(request, question_id):
     try:
         selected_choice = question.choice_set.get(pk=request.POST["choice"])
     except (KeyError, Choice.DoesNotExist):
-        	        # Redisplay the question voting form.
+        # Redisplay the question voting form.
         return render(
             request,
             "polls/detail.html",
@@ -50,7 +51,6 @@ def vote(request, question_id):
         # with POST data. This prevents data from being posted twice if a
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
-
 class StatsView(generic.TemplateView):
     template_name = "polls/stats-biel.html"
 
