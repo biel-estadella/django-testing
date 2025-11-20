@@ -144,3 +144,20 @@ class StatsViewTests(TestCase):
         self.assertContains(response, "Total de preguntes: 2")
         self.assertContains(response, "Total de vots: 10")
         self.assertContains(response, 'Pregunta amb més vots: "Pregunta 1"')
+        
+class ServerTimeViewTests(TestCase):
+    def test_server_time_returns_valid_response(self):
+        """Comprova que la vista retorna codi 200 i contingut HTML correcte."""
+        response = self.client.get(reverse('polls:server_time'))  
+        self.assertEqual(response.status_code, 200)
+
+        content = response.content.decode('utf-8')
+
+        # 1 Comprovar que hi ha el títol correcte
+        self.assertIn("Hora actual del servidor", content)
+        
+        self.assertRegex(
+            response.text,
+            r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}",
+            msg="No s’ha trobat la data/hora al contingut."
+        )

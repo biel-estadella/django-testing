@@ -7,6 +7,9 @@ from django.utils import timezone
 
 from .models import Choice, Question
 
+
+
+
 class IndexView(generic.ListView):
     
     template_name = "polls/index.html"
@@ -52,6 +55,8 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
+
+    
 class StatsView(generic.TemplateView):
     template_name = "polls/stats-biel.html"
 
@@ -78,4 +83,17 @@ class StatsView(generic.TemplateView):
             "most_voted_question": most_voted_question,
         })
 
+        return context
+
+class TimeView(generic.TemplateView):
+    template_name = "polls/time.html"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        current_time = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+        
+        context.update({
+            "time":current_time
+        })
+        
         return context
