@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.utils import timezone
 from django.urls import reverse
 
-from .models import Question
+from .models import Question, Choice
 
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
@@ -123,6 +123,28 @@ class QuestionDetailViewTests(TestCase):
         self.assertContains(response, past_question.question_text)
 
 
+class StatsViewTests(TestCase):
+    def test_stats_view_no_data(self):
+        """Si no hi ha preguntes, mostra zeros."""
+        response = self.client.get(reverse("polls:stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de preguntes: 0")
+        self.assertContains(response, "Total de vots: 0")
+
+    def test_stats_view_with_data(self):
+        """Mostra correctament les estadístiques amb dades."""
+        q1 = create_question("Pregunta 1", days=-1)
+        q2 = create_question("Pregunta 2", days=-1)
+        Choice.objects.create(question=q1, choice_text="Sí", votes=5)
+        Choice.objects.create(question=q1, choice_text="No", votes=3)
+        Choice.objects.create(question=q2, choice_text="Potser", votes=2)
+
+        response = self.client.get(reverse("polls:stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de preguntes: 2")
+        self.assertContains(response, "Total de vots: 10")
+        self.assertContains(response, 'Pregunta amb més vots: "Pregunta 1"')
+        
 class ServerTimeViewTests(TestCase):
     def test_server_time_returns_valid_response(self):
         """Comprova que la vista retorna codi 200 i contingut HTML correcte."""
