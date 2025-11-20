@@ -123,3 +123,42 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
+
+class LastQuestionViewTests(TestCase):
+
+    def test_last_question_no_questions(self):
+        """Si no hay preguntas publicadas, muestra el mensaje correcto."""
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+        self.assertContains(response, "No hay preguntas publicadas todavía.")
+
+    def test_last_question_only_future_question(self):
+        """Si solo existen preguntas futuras, también debe decir que no hay preguntas."""
+        create_question(question_text="Future question", days=5)
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+        self.assertContains(response, "No hay preguntas publicadas todavía.")
+
+    def test_last_question_shows_latest(self):
+        """Debe mostrar la última pregunta publicada."""
+        q1 = create_question("Pregunta antigua", days=-10)
+        q2 = create_question("Pregunta reciente", days=-1)  # Esta es la última publicada
+
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+
+        self.assertContains(response, "Pregunta reciente")
+        self.assertNotContains(response, "Pregunta antigua")
+
+    def test_last_question_multiple_mixed(self):
+        """Ignora preguntas futuras y selecciona la última válida."""
+        q1 = create_question("Antigua", days=-5)
+        q2 = create_question("Reciente válida", days=-1)
+        q3 = create_question("Futura", days=10)
+
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+
+        self.assertContains(response, "Reciente válida")
+        self.assertNotContains(response, "Futura")
+
