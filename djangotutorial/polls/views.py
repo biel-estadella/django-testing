@@ -1,11 +1,11 @@
-from django.db.models import F
+from django.db.models import F, Sum
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import generic
 from django.utils import timezone
-
 from .models import Choice, Question
+
 
 class IndexView(generic.ListView):
     
@@ -52,7 +52,7 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
-class StatsView(generic.ListView):
+class StatsnilView(generic.ListView):
     model = Question
     template_name = "polls/statsnil.html"
     context_object_name = "questions"
@@ -63,4 +63,48 @@ class StatsView(generic.ListView):
         # Afegim les nostres dades extra
         context['total_questions'] = Question.objects.count()
         context['total_choices'] = Choice.objects.count()
+
+class AboutView(generic.TemplateView):
+    template_name = "polls/about.html"
+    
+    
+class StatsView(generic.TemplateView):
+    template_name = "polls/stats-biel.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # 1. Total de preguntes
+        total_questions = Question.objects.count()
+        	        
+        # 2. Total de vots (suma de tots els vots de totes les opcions)
+        total_votes = Choice.objects.aggregate(total=Sum("votes"))["total"] or 0
+
+        # 3. Pregunta amb més vots
+        most_voted_question = (
+            Question.objects.annotate(total_votes=Sum("choice__votes"))
+            .order_by("-total_votes")
+            .first()
+        )
+
+                # Actualitzem el context amb les estadístiques
+        context.update({
+            "total_questions": total_questions,
+            "total_votes": total_votes,
+            "most_voted_question": most_voted_question,
+        })
+
+        return context
+
+class TimeView(generic.TemplateView):
+    template_name = "polls/time.html"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        current_time = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+        
+        context.update({
+            "time":current_time
+        })
+        
         return context

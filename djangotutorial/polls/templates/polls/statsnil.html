@@ -1,6 +1,12 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+
 <h1>Estadístiques</h1>
 
 <p>Total de Preguntes: {{ total_questions }}</p>
 <p>Total d'Opcions: {{ total_choices }}</p>
 
 <a href="{% url 'polls:index' %}">Tornar a l'inici</a>
+
+{% endblock %}

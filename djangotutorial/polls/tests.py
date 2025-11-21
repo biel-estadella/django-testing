@@ -4,9 +4,8 @@ from django.test import TestCase
 from django.utils import timezone
 from django.urls import reverse
 
-from .models import Question
+from .models import Question, Choice
 
-from django.test import LiveServerTestCase
 import urllib.request
 
 
@@ -127,7 +126,7 @@ class QuestionDetailViewTests(TestCase):
         self.assertContains(response, past_question.question_text)
 
 
-class StatsViewTests(TestCase):
+class StatsnilViewTests(TestCase):
     def test_stats_page_exists_and_uses_correct_template(self):
         """
         La pàgina d'estadístiques ha d'existir (retornar un 200)
@@ -199,3 +198,61 @@ class AdminLiveTests(LiveServerTestCase):
         except Exception as e:
             # Si falla, fem que el test falli amb un missatge clar
             self.fail(f"No s'ha pogut obrir la URL de l'admin: {e}")
+
+class AboutPageTest(TestCase):
+    def test_about_status_code(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_about_template_used(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, "polls/about.html")
+
+    def test_about_contains_expected_text(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertContains(
+            response,
+            "Página «About» de la aplicación de votaciones del tutorial de Django."
+        )
+        
+class StatsViewTests(TestCase):
+    def test_stats_view_no_data(self):
+        """Si no hi ha preguntes, mostra zeros."""
+        response = self.client.get(reverse("polls:stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de preguntes: 0")
+        self.assertContains(response, "Total de vots: 0")
+
+    def test_stats_view_with_data(self):
+        """Mostra correctament les estadístiques amb dades."""
+        q1 = create_question("Pregunta 1", days=-1)
+        q2 = create_question("Pregunta 2", days=-1)
+        Choice.objects.create(question=q1, choice_text="Sí", votes=5)
+        Choice.objects.create(question=q1, choice_text="No", votes=3)
+        Choice.objects.create(question=q2, choice_text="Potser", votes=2)
+
+        response = self.client.get(reverse("polls:stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de preguntes: 2")
+        self.assertContains(response, "Total de vots: 10")
+        self.assertContains(response, 'Pregunta amb més vots: "Pregunta 1"')
+        
+class ServerTimeViewTests(TestCase):
+    def test_server_time_returns_valid_response(self):
+        """Comprova que la vista retorna codi 200 i contingut HTML correcte."""
+        response = self.client.get(reverse('polls:server_time'))  
+        self.assertEqual(response.status_code, 200)
+
+        content = response.content.decode('utf-8')
+
+        # 1 Comprovar que hi ha el títol correcte
+        self.assertIn("Hora actual del servidor", content)
+        
+        self.assertRegex(
+            response.text,
+            r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}",
+            msg="No s’ha trobat la data/hora al contingut."
+        )
