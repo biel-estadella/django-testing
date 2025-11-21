@@ -4,10 +4,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import generic
 from django.utils import timezone
-
 from .models import Choice, Question
-
-
 
 
 class IndexView(generic.ListView):
@@ -55,7 +52,6 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
-
     
 class StatsView(generic.TemplateView):
     template_name = "polls/stats-biel.html"

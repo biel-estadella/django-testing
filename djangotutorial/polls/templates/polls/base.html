@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}Polls app{% endblock %}</title>
+</head>
+
+<body>
+    <header>
+        <div id="menu">
+            <p>Menu</p>
+            <ul>
+                <li><a href="/polls">Home</a></li>
+                <li><a href="/stats">Stats</a></li>
+                <li><a href="/time">Time</a></li>
+            </ul>
+            <hr/>
+        </div>
+    </header>
+    <main id="content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer id="footer">
+        {% block footer %}{% endblock %}
+    </footer>
+</body>
+</html>
