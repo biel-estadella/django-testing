@@ -122,7 +122,25 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+class AboutPageTest(TestCase):
+    def test_about_status_code(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
 
+    def test_about_template_used(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, "polls/about.html")
+
+    def test_about_contains_expected_text(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertContains(
+            response,
+            "Página «About» de la aplicación de votaciones del tutorial de Django."
+        )
+        
 class StatsViewTests(TestCase):
     def test_stats_view_no_data(self):
         """Si no hi ha preguntes, mostra zeros."""
