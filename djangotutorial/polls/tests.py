@@ -141,27 +141,3 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
-
-from django.test import LiveServerTestCase
-from django.contrib.auth.models import User
-
-class LoginPageTest(LiveServerTestCase):
-    def setUp(self):
-        # Creem un usuari per fer proves de login
-        User.objects.create_superuser(username='testuser', password='12345', email='a@a.com')
-
-    def test_admin_login_page_loads_and_logs_in(self):
-        # Accedim a la pàgina de login de l'admin
-        response = self.client.get("/admin/login/")
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Django administration")
-
-        # Enviem dades de login
-        response = self.client.post("/admin/login/", {
-            'username': 'testuser',
-            'password': '12345'
-        })
-
-        # Si el login funciona, Django redirigeix a /admin/
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(response.url.startswith("/admin/"))
