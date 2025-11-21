@@ -9,4 +9,6 @@ urlpatterns = [
     path("<int:pk>/results/", views.ResultsView.as_view(), name="results"),
     path("<int:question_id>/vote/", views.vote, name="vote"),
     path("about/", views.AboutView.as_view(), name="about"),
+    path('time/', views.TimeView.as_view(), name='server_time'),
+    path("stats/", views.StatsView.as_view(), name="stats"),
 ]
