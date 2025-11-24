@@ -55,7 +55,6 @@ def vote(request, question_id):
 class StatsnilView(generic.ListView):
     model = Question
     template_name = "polls/statsnil.html"
-    context_object_name = "questions"
 
     def get_context_data(self, **kwargs):
         # Obtenim el context base de la ListView

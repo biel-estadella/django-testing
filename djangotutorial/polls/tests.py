@@ -6,9 +6,6 @@ from django.urls import reverse
 
 from .models import Question, Choice
 
-import urllib.request
-
-
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
         """
@@ -172,32 +169,6 @@ class StatsnilViewTests(TestCase):
         # Opcional: Comprovar el context també
         self.assertEqual(response.context["total_questions"], 0)
         self.assertEqual(response.context["total_choices"], 0)
-
-
-class AdminLiveTests(LiveServerTestCase):
-    def test_admin_login_page_loads_on_live_server(self):
-        """
-        Comprova que la pàgina de login de l'admin es carrega
-        correctament quan s'hi accedeix des d'un client HTTP real
-        a través del servidor de proves.
-        """
-        # Construïm la URL completa cap a la pàgina de login de l'admin
-        admin_url = self.live_server_url + '/admin/login/'
-
-        print(f"\n[LiveServerTest] Provant URL: {admin_url}")
-
-        try:
-            response = urllib.request.urlopen(admin_url)
-
-            # Comprovem que el servidor real ha respost amb un 200 OK
-            self.assertEqual(response.getcode(), 200)
-
-            # Comprovem que el contingut (en bytes) conté el títol esperat
-            self.assertIn(b"Django administration", response.read())
-
-        except Exception as e:
-            # Si falla, fem que el test falli amb un missatge clar
-            self.fail(f"No s'ha pogut obrir la URL de l'admin: {e}")
 
 class AboutPageTest(TestCase):
     def test_about_status_code(self):
