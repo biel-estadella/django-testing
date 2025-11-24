@@ -103,6 +103,7 @@ class QuestionIndexViewTests(TestCase):
 
     
     def test_index_view_has_current_time(self):
+        #Test Gerard
         """
         La pàgina d'índex ha de tenir una variable 'current_time' al context.
         """
