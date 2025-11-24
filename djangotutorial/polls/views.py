@@ -63,6 +63,8 @@ class StatsnilView(generic.ListView):
         context['total_questions'] = Question.objects.count()
         context['total_choices'] = Choice.objects.count()
 
+        return context
+
 class AboutView(generic.TemplateView):
     template_name = "polls/about.html"
     
@@ -86,7 +88,7 @@ class StatsView(generic.TemplateView):
             .first()
         )
 
-                # Actualitzem el context amb les estadístiques
+        # Actualitzem el context amb les estadístiques
         context.update({
             "total_questions": total_questions,
             "total_votes": total_votes,

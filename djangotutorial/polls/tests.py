@@ -129,7 +129,7 @@ class StatsnilViewTests(TestCase):
         La pàgina d'estadístiques ha d'existir (retornar un 200)
         i fer servir la plantilla 'polls/stats.html'.
         """
-        response = self.client.get(reverse("polls:stats"))
+        response = self.client.get(reverse("polls:statsnil"))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "polls/statsnil.html")
 
@@ -143,7 +143,7 @@ class StatsnilViewTests(TestCase):
         q.choice_set.create(choice_text="Choice 1", votes=0)
         q.choice_set.create(choice_text="Choice 2", votes=0)
 
-        response = self.client.get(reverse("polls:stats"))
+        response = self.client.get(reverse("polls:statsnil"))
 
         # Comprovem que el context enviat a la plantilla sigui correcte
         self.assertEqual(response.context["total_questions"], 1)
@@ -160,7 +160,7 @@ class StatsnilViewTests(TestCase):
         """
         # No creem cap pregunta ni opció (BD buida per defecte al test)
         
-        response = self.client.get(reverse("polls:stats"))
+        response = self.client.get(reverse("polls:statsnil"))
         
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Total de Preguntes: 0")
