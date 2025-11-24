@@ -1,10 +1,14 @@
 import datetime
 
-from django.test import TestCase
+
 from django.utils import timezone
 from django.urls import reverse
 
 from .models import Question, Choice
+
+from django.test import TestCase, override_settings 
+
+import time 
 
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
@@ -122,7 +126,50 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+class ChoiceModelLastVotedTest(TestCase):
+    
+    def test_last_voted_updates_on_vote(self):
+        """
+        Comprova que el camp last_voted s'actualitza després de guardar un vot.
+        """
+        from .models import Question
+        
+        q = Question.objects.create(question_text="Test votació", pub_date=timezone.now())
+        c = q.choice_set.create(choice_text="Opció A")
+        
+        initial_time = c.last_voted
+        
+        time.sleep(0.005) 
+        c.votes += 1
+        c.save() 
+        
+        self.assertGreater(c.last_voted, initial_time)
+        
+    def test_last_voted_display_in_results(self):
+        """
+        Comprova que la data de l'últim vot es mostra correctament a la pàgina de resultats.
+        """
+        from .models import Question
 
+        q = Question.objects.create(question_text="Pregunta Test", pub_date=timezone.now())
+        c = q.choice_set.create(choice_text="Opció Prova")
+        c.votes += 1
+        c.save()
+
+        # El format de la data ha de ser compatible amb la plantilla.
+        expected_time_str = c.last_voted.strftime("%#d %b %Y %H:%M:%S") 
+        url = reverse('polls:results', args=(q.id,))
+        response = self.client.get(url)
+
+        expected_substring = f"(Darrera votació: {expected_time_str})"
+
+        self.assertContains(
+            response, 
+            expected_substring, 
+            status_code=200, 
+            msg_prefix=f"La pàgina de resultats de l'enquesta no conté el text esperat de l'últim vot: '{expected_substring}'"
+        )
+        
 class StatsnilViewTests(TestCase):
     def test_stats_page_exists_and_uses_correct_template(self):
         """
