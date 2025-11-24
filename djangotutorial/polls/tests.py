@@ -126,8 +126,6 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
-
-
 class ChoiceModelLastVotedTest(TestCase):
     
     def test_last_voted_updates_on_vote(self):
@@ -171,6 +169,7 @@ class ChoiceModelLastVotedTest(TestCase):
             status_code=200, 
             msg_prefix=f"La pàgina de resultats de l'enquesta no conté el text esperat de l'últim vot: '{expected_substring}'"
         )
+        
 class StatsnilViewTests(TestCase):
     def test_stats_page_exists_and_uses_correct_template(self):
         """
