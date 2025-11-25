@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}Polls app{% endblock %}</title>
+</head>
+
+<body>
+    <header>
+        <div id="menu">
+            <p>Menu</p>
+            <ul>
+                <li><a href="/polls">Home</a></li>
+                <li><a href="/polls/stats">Stats</a></li>
+                <li><a href="/polls/statsnil">Stats NIL</a></li>
+                <li><a href="/polls/time">Time</a></li>
+                <li><a href="/polls/about">About</a></li>
+            </ul>
+            <hr/>
+        </div>
+        <p>
+            <span>Pàgina carregada el: {{ current_time }}</span>
+        </p>
+    </header>
+    <main id="content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer id="footer">
+        {% block footer %}{% endblock %}
+    </footer>
+</body>
+</html>
