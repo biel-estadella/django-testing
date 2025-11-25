@@ -1,10 +1,14 @@
 import datetime
 
-from django.test import TestCase
+
 from django.utils import timezone
 from django.urls import reverse
 
-from .models import Question
+from .models import Question, Choice
+
+from django.test import TestCase, override_settings 
+
+import time 
 
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
@@ -101,6 +105,27 @@ class QuestionIndexViewTests(TestCase):
             [question2, question1],
         )
 
+    
+    def test_index_view_has_current_time(self):
+        #Test Gerard
+        """
+        La pàgina d'índex ha de tenir una variable 'current_time' al context.
+        """
+        response = self.client.get(reverse("polls:index"))
+        
+        # 1. Comprovem que 'current_time' existeix al context
+        self.assertIn("current_time", response.context)
+        
+        # 2. Comprovem que el valor és (aproximadament) el temps actual
+        ara = timezone.now()
+        self.assertAlmostEqual(
+            response.context["current_time"], 
+            ara, 
+            delta=datetime.timedelta(seconds=1) # Donem 1 segon de marge
+        )
+   
+
+
 class QuestionDetailViewTests(TestCase):
     def test_future_question(self):
         """
@@ -121,10 +146,6 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
-###
-#De Jaume
-###
-STATISTICS_URL = reverse('polls:statistics')
 
 class StatisticsViewTests(TestCase):
     def test_no_data_shows_zeros(self):
@@ -132,7 +153,7 @@ class StatisticsViewTests(TestCase):
         La pàgina d'estadístiques ha de carregar i mostrar 0 
         quan no hi ha preguntes, opcions ni vots.
         """
-        response = self.client.get(STATISTICS_URL)
+        response = self.client.get(reverse('polls:statistics'))
         
         # 1. Comprova el codi de resposta HTTP (ha de ser 200 OK)
         self.assertEqual(response.status_code, 200)
@@ -144,73 +165,154 @@ class StatisticsViewTests(TestCase):
         self.assertEqual(response.context['total_questions'], 0)
         self.assertEqual(response.context['total_choices'], 0)
         self.assertEqual(response.context['total_votes'], 0)
-        
-        # 4. Comprova que el contingut 0 és present al HTML
-        # self.assertContains(response, 'Total de Preguntes: 0') Això fallaba
-        # self.assertContains(response, 'Total de Vots Emesos: 0') Això fallaba
-# 4. Comprova que el contingut és present al HTML (Codi corregit a continuació)
-        # Comprovem només el text descriptiu, ja que el valor '0' es pot comprovar amb el context
         self.assertContains(response, 'Total de Preguntes:')
         self.assertContains(response, 'Total de Vots Emesos:')
 
-"""Pas 5 LiveServerTestCase"""
-from django.test import LiveServerTestCase, Client
-from datetime import timedelta
-import requests
-
-def create_question(question_text, days):
-    """Crea una pregunta amb la data donada."""
-    time = timezone.now() + timedelta(days=days)
-    return Question.objects.create(question_text=question_text, pub_date=time)
-
-class VotingFlowLiveTest(LiveServerTestCase):
-    """
-    Prova que la votació en el servidor en viu funciona correctament.
-    """
+class ChoiceModelLastVotedTest(TestCase):
     
-    def test_successful_vote_redirection(self):
+    def test_last_voted_updates_on_vote(self):
         """
-        Simula una petició POST de votació i comprova la redirecció a la pàgina de resultats.
+        Comprova que el camp last_voted s'actualitza després de guardar un vot.
         """
-        # --- 1. SETUP DE DADES ---
-        # Crea una pregunta amb dues opcions
-        question = create_question("Quin és el teu color preferit?", days=-5)
-        choice_1 = question.choice_set.create(choice_text='Blau', votes=0)
-        choice_2 = question.choice_set.create(choice_text='Vermell', votes=0)
+        from .models import Question
         
-        # Obté la URL de votació de la pregunta
-        vote_url_path = reverse('polls:vote', args=(question.id,))
+        q = Question.objects.create(question_text="Test votació", pub_date=timezone.now())
+        c = q.choice_set.create(choice_text="Opció A")
         
-        # Construeix la URL completa utilitzant el LiveServerTestCase
-        full_vote_url = self.live_server_url + vote_url_path 
+        initial_time = c.last_voted
         
-        # --- 2. SIMULACIÓ DE VOTACIÓ (amb la biblioteca requests) ---
-       
-        # Instancia el Client
-        client = Client()
-       
-        # Dades del formulari: enviem l'ID de la segona opció (choice_2)
-        vote_data = {'choice': str(choice_2.id)}
+        time.sleep(0.005) 
+        c.votes += 1
+        c.save() 
         
-        # Utilitza el client per fer el POST a la URL COMPLETA del servidor en viu
-        # El client gestiona automàticament el CSRF i les cookies.
-        response = client.post(full_vote_url, data=vote_data, follow=False)
+        self.assertGreater(c.last_voted, initial_time)
         
-        # --- 3. ASSERTIONS (Comprovacions) ---
+    def test_last_voted_display_in_results(self):
+        """
+        Comprova que la data de l'últim vot es mostra correctament a la pàgina de resultats.
+        """
+        from .models import Question
+
+        q = Question.objects.create(question_text="Pregunta Test", pub_date=timezone.now())
+        c = q.choice_set.create(choice_text="Opció Prova")
+        c.votes += 1
+        c.save()
+
+        # El format de la data ha de ser compatible amb la plantilla.
+        expected_time_str = c.last_voted.strftime("%#d %b %Y %H:%M:%S") 
+        url = reverse('polls:results', args=(q.id,))
+        response = self.client.get(url)
+
+        expected_substring = f"(Darrera votacio: {expected_time_str})"
+
+        self.assertContains(
+            response, 
+            expected_substring, 
+            status_code=200, 
+            msg_prefix=f"La pàgina de resultats de l'enquesta no conté el text esperat de l'últim vot: '{expected_substring}'"
+        )
         
-        # Comprova que el servidor respon amb una redirecció (Codi 302)
-        # Això vol dir que el vot ha estat processat correctament
-        self.assertEqual(response.status_code, 302)
+class StatsnilViewTests(TestCase):
+    def test_stats_page_exists_and_uses_correct_template(self):
+        """
+        La pàgina d'estadístiques ha d'existir (retornar un 200)
+        i fer servir la plantilla 'polls/stats.html'.
+        """
+        response = self.client.get(reverse("polls:statsnil"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "polls/statsnil.html")
+
+    def test_stats_page_displays_correct_counts(self):
+        """
+        La pàgina d'estadístiques ha de mostrar el recompte correcte
+        de preguntes i opcions.
+        """
+        # Creem una pregunta amb 2 opcions
+        q = Question.objects.create(question_text="Test question", pub_date=timezone.now())
+        q.choice_set.create(choice_text="Choice 1", votes=0)
+        q.choice_set.create(choice_text="Choice 2", votes=0)
+
+        response = self.client.get(reverse("polls:statsnil"))
+
+        # Comprovem que el context enviat a la plantilla sigui correcte
+        self.assertEqual(response.context["total_questions"], 1)
+        self.assertEqual(response.context["total_choices"], 2)
+
+        # Comprovem que aquests números apareixen a l'HTML
+        self.assertContains(response, "Total de Preguntes: 1")
+        self.assertContains(response, "Total d'Opcions: 2")
+
+    def test_stats_page_with_empty_db(self):
+        """
+        La pàgina d'estadístiques ha de funcionar correctament (retornar 200
+        i mostrar zeros) quan no hi ha dades a la base de dades.
+        """
+        # No creem cap pregunta ni opció (BD buida per defecte al test)
         
-        # Comprova que la redirecció envia l'usuari a la pàgina de resultats
-        expected_redirect_path = reverse('polls:results', args=(question.id,))
-        self.assertTrue(response.headers['Location'].endswith(expected_redirect_path))
+        response = self.client.get(reverse("polls:statsnil"))
         
-        # (Opcional) Comprova que el vot s'ha registrat a la base de dades
-        choice_2.refresh_from_db()
-        self.assertEqual(choice_2.votes, 1)
-    
-"""Pas 5 LiveServerTestCase"""
-###
-#De Jaume
-###
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de Preguntes: 0")
+        self.assertContains(response, "Total d'Opcions: 0")
+        
+        # Opcional: Comprovar el context també
+        self.assertEqual(response.context["total_questions"], 0)
+        self.assertEqual(response.context["total_choices"], 0)
+
+class AboutPageTest(TestCase):
+    def test_about_status_code(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_about_template_used(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, "polls/about.html")
+
+    def test_about_contains_expected_text(self):
+        url = reverse("polls:about")
+        response = self.client.get(url)
+        self.assertContains(
+            response,
+            "Página «About» de la aplicación de votaciones del tutorial de Django."
+        )
+        
+class StatsViewTests(TestCase):
+    def test_stats_view_no_data(self):
+        """Si no hi ha preguntes, mostra zeros."""
+        response = self.client.get(reverse("polls:stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de preguntes: 0")
+        self.assertContains(response, "Total de vots: 0")
+
+    def test_stats_view_with_data(self):
+        """Mostra correctament les estadístiques amb dades."""
+        q1 = create_question("Pregunta 1", days=-1)
+        q2 = create_question("Pregunta 2", days=-1)
+        Choice.objects.create(question=q1, choice_text="Sí", votes=5)
+        Choice.objects.create(question=q1, choice_text="No", votes=3)
+        Choice.objects.create(question=q2, choice_text="Potser", votes=2)
+
+        response = self.client.get(reverse("polls:stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Total de preguntes: 2")
+        self.assertContains(response, "Total de vots: 10")
+        self.assertContains(response, 'Pregunta amb més vots: "Pregunta 1"')
+        
+class ServerTimeViewTests(TestCase):
+    def test_server_time_returns_valid_response(self):
+        """Comprova que la vista retorna codi 200 i contingut HTML correcte."""
+        response = self.client.get(reverse('polls:server_time'))  
+        self.assertEqual(response.status_code, 200)
+
+        content = response.content.decode('utf-8')
+
+        # 1 Comprovar que hi ha el títol correcte
+        self.assertIn("Hora actual del servidor", content)
+        
+        self.assertRegex(
+            response.text,
+            r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}",
+            msg="No s’ha trobat la data/hora al contingut."
+        )
