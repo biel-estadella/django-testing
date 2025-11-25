@@ -3,6 +3,7 @@ import datetime
 from django.test import TestCase
 from django.utils import timezone
 from django.urls import reverse
+import requests
 
 from .models import Question
 
@@ -129,3 +130,4 @@ class ModoOscuroTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         # Verificamos que el botón del modo oscuro está presente en el HTML
         self.assertContains(respuesta, 'id="botonModoOscuro"')
+
