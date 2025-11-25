@@ -147,6 +147,27 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+class StatisticsViewTests(TestCase):
+    def test_no_data_shows_zeros(self):
+        """
+        La pàgina d'estadístiques ha de carregar i mostrar 0 
+        quan no hi ha preguntes, opcions ni vots.
+        """
+        response = self.client.get(reverse('polls:statistics'))
+        
+        # 1. Comprova el codi de resposta HTTP (ha de ser 200 OK)
+        self.assertEqual(response.status_code, 200)
+        
+        # 2. Comprova que es fa servir la plantilla correcta
+        self.assertTemplateUsed(response, 'polls/statistics.html')
+        
+        # 3. Comprova que les variables al context són 0
+        self.assertEqual(response.context['total_questions'], 0)
+        self.assertEqual(response.context['total_choices'], 0)
+        self.assertEqual(response.context['total_votes'], 0)
+        self.assertContains(response, 'Total de Preguntes:')
+        self.assertContains(response, 'Total de Vots Emesos:')
+
 class ChoiceModelLastVotedTest(TestCase):
     
     def test_last_voted_updates_on_vote(self):

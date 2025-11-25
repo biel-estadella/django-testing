@@ -6,6 +6,17 @@ from django.views import generic
 from django.utils import timezone
 from .models import Choice, Question
 
+def statics(request):
+    total_questions = Question.objects.count()
+    total_choices = Choice.objects.count()
+    total_votes = Choice.objects.aggregate(Sum('votes'))['votes__sum'] or 0
+
+    context = {
+        'total_questions' : total_questions,
+        'total_choices': total_choices,
+        'total_votes': total_votes,
+    }
+    return render(request, 'polls/statistics.html', context)
 
 class IndexView(generic.ListView):
     
