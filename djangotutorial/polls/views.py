@@ -16,19 +16,47 @@ class IndexView(generic.ListView):
         """Return the last five published questions."""
         return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
 
+    
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
+    
+
 class DetailView(generic.DetailView):
-    model = Question
+    model = Question 
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
     template_name = "polls/detail.html"
 
     def get_queryset(self):
-        """
-        Excludes any questions that aren't published yet.
-        """
+        
         return Question.objects.filter(pub_date__lte=timezone.now())
 
 class ResultsView(generic.DetailView):
     model = Question
     template_name = "polls/results.html"
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
 
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
@@ -62,12 +90,21 @@ class StatsnilView(generic.ListView):
         # Afegim les nostres dades extra
         context['total_questions'] = Question.objects.count()
         context['total_choices'] = Choice.objects.count()
+        context["current_time"] = timezone.now()
 
         return context
 
 class AboutView(generic.TemplateView):
     template_name = "polls/about.html"
-    
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
     
 class StatsView(generic.TemplateView):
     template_name = "polls/stats-biel.html"
@@ -93,6 +130,7 @@ class StatsView(generic.TemplateView):
             "total_questions": total_questions,
             "total_votes": total_votes,
             "most_voted_question": most_voted_question,
+            "current_time" : timezone.now()
         })
 
         return context
@@ -105,7 +143,8 @@ class TimeView(generic.TemplateView):
         current_time = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
         
         context.update({
-            "time":current_time
+            "time":current_time,
+            "current_time" : timezone.now()
         })
         
         return context

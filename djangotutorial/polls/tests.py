@@ -105,6 +105,27 @@ class QuestionIndexViewTests(TestCase):
             [question2, question1],
         )
 
+    
+    def test_index_view_has_current_time(self):
+        #Test Gerard
+        """
+        La pàgina d'índex ha de tenir una variable 'current_time' al context.
+        """
+        response = self.client.get(reverse("polls:index"))
+        
+        # 1. Comprovem que 'current_time' existeix al context
+        self.assertIn("current_time", response.context)
+        
+        # 2. Comprovem que el valor és (aproximadament) el temps actual
+        ara = timezone.now()
+        self.assertAlmostEqual(
+            response.context["current_time"], 
+            ara, 
+            delta=datetime.timedelta(seconds=1) # Donem 1 segon de marge
+        )
+   
+
+
 class QuestionDetailViewTests(TestCase):
     def test_future_question(self):
         """
@@ -161,7 +182,7 @@ class ChoiceModelLastVotedTest(TestCase):
         url = reverse('polls:results', args=(q.id,))
         response = self.client.get(url)
 
-        expected_substring = f"(Darrera votació: {expected_time_str})"
+        expected_substring = f"(Darrera votacio: {expected_time_str})"
 
         self.assertContains(
             response, 
