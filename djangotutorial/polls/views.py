@@ -1,3 +1,4 @@
+import random
 from django.db.models import F, Sum
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
@@ -32,11 +33,22 @@ class IndexView(generic.ListView):
         """
         Afegeix variables extra al context del template.
         """
+        EXCUSES = [
+            "Funcionava al meu ordinador.",
+            "El servidor va morir just abans del meu commit.",
+            "Git va fer alguna cosa rara.",
+            "He oblidat el punt i coma.",
+            "El meu gat va caminar pel teclat.",
+            "No és un bug, és una feature inesperada.",
+            "Era un problema del compilador, segur."
+        ]
         # Crida la implementació base primer per obtenir el context
         context = super().get_context_data(**kwargs)
         # Afegeix la nova variable de context amb l'hora actual
         context["current_time"] = timezone.now()
+        context["excusa"] = random.choice(EXCUSES)
         return context
+        
     
 
 class DetailView(generic.DetailView):

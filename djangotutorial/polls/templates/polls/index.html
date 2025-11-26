@@ -13,3 +13,11 @@
 {% endif %}
 
 {% endblock %}
+
+{% block footer %}
+  <h1>💬 Excusa del dia</h1>
+    <p>{{ excusa }}</p>
+    <form method="get">
+      <button type="submit">Genera una altra excusa</button>
+    </form>
+{% endblock %}
