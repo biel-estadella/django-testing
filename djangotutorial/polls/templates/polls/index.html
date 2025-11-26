@@ -1,91 +1,15 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplicación Django con Modo Oscuro</title>
+{% extends "polls/base.html" %}
 
-    <style>
-        :root {
-            --color-fondo: #ffffff;
-            --color-texto: #000000;
-        }
+{% block content %}
 
-        body.modo-oscuro {
-            --color-fondo: #121212;
-            --color-texto: #f5f5f5;
-        }
+{% if latest_question_list %}
+    <ul>
+    {% for question in latest_question_list %}
+        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No polls are available.</p>
+{% endif %}
 
-        body {
-            background-color: var(--color-fondo);
-            color: var(--color-texto);
-            font-family: Arial, sans-serif;
-            transition: background-color 0.3s ease, color 0.3s ease;
-            margin: 0;
-            padding: 0;
-        }
-
-        header {
-            background-color: var(--color-texto);
-            color: var(--color-fondo);
-            text-align: center;
-            padding: 1rem;
-        }
-
-        main {
-            text-align: center;
-            padding: 2rem;
-        }
-
-        .boton-modo {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            cursor: pointer;
-            background: none;
-            border: 2px solid var(--color-texto);
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            text-align: center;
-            font-size: 18px;
-            color: var(--color-texto);
-            background-color: var(--color-fondo);
-            transition: all 0.3s ease;
-        }
-
-        .boton-modo:hover {
-            transform: scale(1.1);
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h1>Mi Aplicación Django</h1>
-    </header>
-
-    <main>
-        <p>Bienvenido/a a la aplicación. ¡Activa el modo oscuro si lo prefieres! 🌙</p>
-    </main>
-
-    <!-- Botón para cambiar el modo -->
-    <button id="botonModoOscuro" class="boton-modo">🌙</button>
-
-    <script>
-        const cuerpo = document.body;
-        const boton = document.getElementById('botonModoOscuro');
-
-        // Comprobar si hay una preferencia guardada
-        if (localStorage.getItem('tema') === 'oscuro') {
-            cuerpo.classList.add('modo-oscuro');
-        }
-
-        // Alternar entre claro y oscuro al pulsar el botón
-        boton.addEventListener('click', () => {
-            cuerpo.classList.toggle('modo-oscuro');
-            const tema = cuerpo.classList.contains('modo-oscuro') ? 'oscuro' : 'claro';
-            localStorage.setItem('tema', tema);
-        });
-    </script>
-</body>
-</html>
+{% endblock %}
