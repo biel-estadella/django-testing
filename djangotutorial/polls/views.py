@@ -1,16 +1,173 @@
-from django.shortcuts import render
 import random
+from django.db.models import F, Sum
+from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.views import generic
+from django.utils import timezone
+from .models import Choice, Question
 
-EXCUSES = [
-    "Funcionava al meu ordinador.",
-    "El servidor va morir just abans del meu commit.",
-    "Git va fer alguna cosa rara.",
-    "He oblidat el punt i coma.",
-    "El meu gat va caminar pel teclat.",
-    "No és un bug, és una feature inesperada.",
-    "Era un problema del compilador, segur."
-]
+def statics(request):
+    total_questions = Question.objects.count()
+    total_choices = Choice.objects.count()
+    total_votes = Choice.objects.aggregate(Sum('votes'))['votes__sum'] or 0
 
-def index(request):
-    excusa = random.choice(EXCUSES)
-    return render(request, 'polls/index.html', {'excusa': excusa})
+    context = {
+        'total_questions' : total_questions,
+        'total_choices': total_choices,
+        'total_votes': total_votes,
+    }
+    return render(request, 'polls/statistics.html', context)
+
+class IndexView(generic.ListView):
+    
+    template_name = "polls/index.html"
+    context_object_name = "latest_question_list"
+
+    def get_queryset(self):
+        """Return the last five published questions."""
+        return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
+
+    
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        EXCUSES = [
+            "Funcionava al meu ordinador.",
+            "El servidor va morir just abans del meu commit.",
+            "Git va fer alguna cosa rara.",
+            "He oblidat el punt i coma.",
+            "El meu gat va caminar pel teclat.",
+            "No és un bug, és una feature inesperada.",
+            "Era un problema del compilador, segur."
+        ]
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        context["excusa"] = random.choice(EXCUSES)
+        return context
+        
+    
+
+class DetailView(generic.DetailView):
+    model = Question 
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
+    template_name = "polls/detail.html"
+
+    def get_queryset(self):
+        
+        return Question.objects.filter(pub_date__lte=timezone.now())
+
+class ResultsView(generic.DetailView):
+    model = Question
+    template_name = "polls/results.html"
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
+
+def vote(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    try:
+        selected_choice = question.choice_set.get(pk=request.POST["choice"])
+    except (KeyError, Choice.DoesNotExist):
+        # Redisplay the question voting form.
+        return render(
+            request,
+            "polls/detail.html",
+            {
+                "question": question,
+                "error_message": "You didn't select a choice.",
+            },
+        )
+    else:
+        selected_choice.votes = F("votes") + 1
+        selected_choice.save()
+        # Always return an HttpResponseRedirect after successfully dealing
+        # with POST data. This prevents data from being posted twice if a
+        # user hits the Back button.
+        return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
+    
+class StatsnilView(generic.ListView):
+    model = Question
+    template_name = "polls/statsnil.html"
+
+    def get_context_data(self, **kwargs):
+        # Obtenim el context base de la ListView
+        context = super().get_context_data(**kwargs)
+        # Afegim les nostres dades extra
+        context['total_questions'] = Question.objects.count()
+        context['total_choices'] = Choice.objects.count()
+        context["current_time"] = timezone.now()
+
+        return context
+
+class AboutView(generic.TemplateView):
+    template_name = "polls/about.html"
+    def get_context_data(self, **kwargs):
+        """
+        Afegeix variables extra al context del template.
+        """
+        # Crida la implementació base primer per obtenir el context
+        context = super().get_context_data(**kwargs)
+        # Afegeix la nova variable de context amb l'hora actual
+        context["current_time"] = timezone.now()
+        return context
+    
+class StatsView(generic.TemplateView):
+    template_name = "polls/stats-biel.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # 1. Total de preguntes
+        total_questions = Question.objects.count()
+        	        
+        # 2. Total de vots (suma de tots els vots de totes les opcions)
+        total_votes = Choice.objects.aggregate(total=Sum("votes"))["total"] or 0
+
+        # 3. Pregunta amb més vots
+        most_voted_question = (
+            Question.objects.annotate(total_votes=Sum("choice__votes"))
+            .order_by("-total_votes")
+            .first()
+        )
+
+        # Actualitzem el context amb les estadístiques
+        context.update({
+            "total_questions": total_questions,
+            "total_votes": total_votes,
+            "most_voted_question": most_voted_question,
+            "current_time" : timezone.now()
+        })
+
+        return context
+
+class TimeView(generic.TemplateView):
+    template_name = "polls/time.html"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        current_time = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
+        
+        context.update({
+            "time":current_time,
+            "current_time" : timezone.now()
+        })
+        
+        return context
