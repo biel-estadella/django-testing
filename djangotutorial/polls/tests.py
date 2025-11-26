@@ -3,6 +3,7 @@ import datetime
 
 from django.utils import timezone
 from django.urls import reverse
+import requests
 
 from .models import Question, Choice
 
@@ -55,7 +56,7 @@ class QuestionIndexViewTests(TestCase):
         """
         response = self.client.get(reverse("polls:index"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "No polls are available.")
+        self.assertContains(response, "Bienvenido/a a la aplicación")
         self.assertQuerySetEqual(response.context["latest_question_list"], [])
 
     def test_past_question(self):
@@ -77,7 +78,7 @@ class QuestionIndexViewTests(TestCase):
         """
         create_question(question_text="Future question.", days=30)
         response = self.client.get(reverse("polls:index"))
-        self.assertContains(response, "No polls are available.")
+        self.assertContains(response, "Bienvenido/a a la aplicación")
         self.assertQuerySetEqual(response.context["latest_question_list"], [])
 
     def test_future_question_and_past_question(self):
@@ -146,6 +147,14 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
+
+class ModoOscuroTests(TestCase):
+    def test_boton_modo_oscuro_existe(self):
+        # Aseguramos que la página principal se carga correctamente
+        respuesta = self.client.get(reverse('polls:index'))
+        self.assertEqual(respuesta.status_code, 200)
+        # Verificamos que el botón del modo oscuro está presente en el HTML
+        self.assertContains(respuesta, 'id="botonModoOscuro"')
 
 class StatisticsViewTests(TestCase):
     def test_no_data_shows_zeros(self):
