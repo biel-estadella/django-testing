@@ -1,0 +1,29 @@
+    {% extends "polls/base.html" %}
+
+    {% block content %}
+    
+    <h1>📊 Estadístiques de les respostes.📊</h1>
+    
+    <p>Aquesta pàgina mostra un resum de l'activitat de l'aplicació.</p>
+
+    <div style="border: 1px solid #ccc; padding: 20px; margin-top: 20px;">
+        <h2>Resum de Dades</h2>
+        <ul>
+            <li>
+                <strong>Total de Preguntes:</strong> 
+                <span style="font-size: 1.2em; color: green;">{{ total_questions }}</span>
+            </li>
+            <li>
+                <strong>Total d'Opcions de Resposta:</strong> 
+                <span style="font-size: 1.2em; color: blue;">{{ total_choices }}</span>
+            </li>
+            <li>
+                <strong>Total de Vots Emesos:</strong> 
+                <span style="font-size: 1.2em; color: red;">{{ total_votes }}</span>
+            </li>
+        </ul>
+    </div>
+
+    <p><a href="{% url 'polls:index' %}">Tornar a l'índex de votacions</a></p>
+    
+    {% endblock %}

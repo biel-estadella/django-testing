@@ -1,3 +1,7 @@
+{% extends "polls/base.html" %}
+
+{% block content %}
+
 {% if latest_question_list %}
     <ul>
     {% for question in latest_question_list %}
@@ -7,3 +11,13 @@
 {% else %}
     <p>No polls are available.</p>
 {% endif %}
+
+{% endblock %}
+
+{% block footer %}
+  <h1>💬 Excusa del dia</h1>
+    <p>{{ excusa }}</p>
+    <form method="get">
+      <button type="submit">Genera una altra excusa</button>
+    </form>
+{% endblock %}
