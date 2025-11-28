@@ -142,6 +142,29 @@ class QuestionDetailViewTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
 
+
+class MotivationViewTests(TestCase):
+    def test_motivation_page_loads(self):
+        """
+        Comprueba que la página /motivation/ carga correctamente (HTTP 200).
+        """
+        response = self.client.get(reverse("polls:motivation"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_motivation_displays_phrase(self):
+        """
+        Comprueba que la respuesta contiene al menos una de las frases motivadoras.
+        """
+        frases = [
+            "¡Nunca es tarde para aprender Django!",
+            "Los errores son solo pasos hacia el éxito.",
+            "Cada test que pasa, un programador sonríe.",
+            "Keep calm and code in Python 🐍",
+            "Tu código vale más que mil excusas."
+        ]
+        response = self.client.get(reverse("polls:motivation"))
+        contenido = response.content.decode()
+        self.assertTrue(any(frase in contenido for frase in frases))
 class ModoOscuroTests(TestCase):
     def test_boton_modo_oscuro_existe(self):
         # Aseguramos que la página principal se carga correctamente

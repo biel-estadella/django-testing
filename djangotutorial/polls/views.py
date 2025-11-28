@@ -1,6 +1,6 @@
 import random
 from django.db.models import F, Sum
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import generic
@@ -103,6 +103,28 @@ def vote(request, question_id):
         # user hits the Back button.
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
     
+class MotivationView(generic.TemplateView):
+    template_name = "polls/motivationRosales.html"
+
+    """
+    Muestra una frase motivadora aleatoria.
+    """
+    def get_context_data(self, **kwargs):
+        # Obtenim el context base de la ListView
+        context = super().get_context_data(**kwargs)
+        # Afegim les nostres dades extra
+        frases = [
+            "¡Nunca es tarde para aprender Django!",
+            "Los errores son solo pasos hacia el éxito.",
+            "Cada test que pasa, un programador sonríe.",
+            "Keep calm and code in Python 🐍",
+            "Tu código vale más que mil excusas."
+        ]
+        frase = random.choice(frases)
+        context['frase'] = frase
+
+        return context
+
 class StatsnilView(generic.ListView):
     model = Question
     template_name = "polls/statsnil.html"
