@@ -356,3 +356,14 @@ class ExcusaViewTests(TestCase):
         self.assertIn("Excusa del dia", content)
         # Comprova que hi ha almenys una frase dins el <p>...</p>
         self.assertRegex(content, r"<p>.*</p>")
+
+class MotivationViewTests(TestCase):
+    def test_motivation_page_returns_200(self):
+        response = self.client.get(reverse("polls:motivationpol"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_motivation_displays_phrase(self):
+        response = self.client.get(reverse("polls:motivationpol"))
+        content = response.content.decode()
+        
+        self.assertTrue(len(content) > 0)  # Comprova que hi ha text.

@@ -20,7 +20,6 @@ def statics(request):
     return render(request, 'polls/statistics.html', context)
 
 class IndexView(generic.ListView):
-    
     template_name = "polls/index.html"
     context_object_name = "latest_question_list"
 
@@ -51,6 +50,7 @@ class IndexView(generic.ListView):
         
     
 
+
 class DetailView(generic.DetailView):
     model = Question 
     def get_context_data(self, **kwargs):
@@ -80,6 +80,28 @@ class ResultsView(generic.DetailView):
         # Afegeix la nova variable de context amb l'hora actual
         context["current_time"] = timezone.now()
         return context
+
+class MotivationpolView(generic.TemplateView):
+    template_name = "polls/motivation.html"
+
+    """
+    Muestra una frase motivadora aleatoria.
+    """
+    def get_context_data(self, **kwargs):
+        # Obtenim el context base de la ListView
+        context = super().get_context_data(**kwargs)
+        # Afegim les nostres dades extra
+        frases = [
+            "Anims amb el fork",
+            "Queda poc per les 21:30",
+            "Barça>Madrid",
+            "La constància és la clau de Python.",
+            "Algun dia acabarà aquesta pràctica :')"
+        ]
+        frase = random.choice(frases)
+        context['frase'] = frase
+
+        return context    
 
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
