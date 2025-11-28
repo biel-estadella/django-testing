@@ -3,5 +3,5 @@ from django.urls import path, include
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", include("polls.urls")),  # això connecta l'app "polls" amb l'arrel del web
+    path("polls/", include("polls.urls")),  # això connecta l'app "polls" amb l'arrel del web
 ]
