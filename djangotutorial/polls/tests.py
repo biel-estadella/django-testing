@@ -265,15 +265,14 @@ class ChoiceModelLastVotedTest(TestCase):
         c.votes += 1
         c.save()
 
-        # El format de la data ha de ser compatible amb la plantilla.
-        expected_time_str = c.last_voted.strftime("%#d %b %Y %H:%M:%S") 
+        expected_time_str = c.last_voted.strftime("%d %b %Y %H:%M:%S")
         url = reverse('polls:results', args=(q.id,))
         response = self.client.get(url)
 
         expected_substring = f"(Darrera votacio: {expected_time_str})"
 
         self.assertContains(response, expected_substring)
-        
+
 class StatsnilViewTests(TestCase):
     def test_stats_page_exists_and_uses_correct_template(self):
         """
