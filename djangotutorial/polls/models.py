@@ -18,6 +18,8 @@ class Choice(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE)
     choice_text = models.CharField(max_length=200)
     votes = models.IntegerField(default=0)
-
+    last_voted = models.DateTimeField('data i hora de l\'últim vot', auto_now=True, null=True) 
+    # auto_now=True farà que s'actualitzi automàticament quan es fa un .save() al model
+    
     def __str__(self):
         return self.choice_text
