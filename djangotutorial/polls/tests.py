@@ -7,6 +7,7 @@ import time
 
 
 class QuestionModelTests(TestCase):
+
     def test_was_published_recently_with_future_question(self):
         """
         was_published_recently() returns False for questions whose pub_date
@@ -43,8 +44,8 @@ def create_question(question_text, days):
     time_pub = timezone.now() + datetime.timedelta(days=days)
     return Question.objects.create(question_text=question_text, pub_date=time_pub)
 
-
 class QuestionIndexViewTests(TestCase):
+
     def test_no_questions(self):
         """
         If no questions exist, an appropriate message is displayed.
@@ -101,8 +102,7 @@ class QuestionIndexViewTests(TestCase):
             response.context["latest_question_list"],
             [question2, question1],
         )
-
-    
+  
     def test_index_view_has_current_time(self):
         #Test Gerard
         """
@@ -120,10 +120,9 @@ class QuestionIndexViewTests(TestCase):
             ara, 
             delta=datetime.timedelta(seconds=1) # Donem 1 segon de marge
         )
-   
-
 
 class QuestionDetailViewTests(TestCase):
+
     def test_future_question(self):
         """
         The detail view of a question with a pub_date in the future
@@ -143,9 +142,6 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
-
-
-# --- INICIO: Clases resultantes de la Fusión ---
 
 class LastQuestionViewTests(TestCase):
 
@@ -185,8 +181,8 @@ class LastQuestionViewTests(TestCase):
         self.assertContains(response, "Reciente válida")
         self.assertNotContains(response, "Futura")
 
-
 class MotivationViewTests(TestCase):
+
     def test_motivation_page_loads(self):
         """
         Comprueba que la página /motivation/ carga correctamente (HTTP 200).
@@ -210,6 +206,7 @@ class MotivationViewTests(TestCase):
         self.assertTrue(any(frase in contenido for frase in frases))
 
 class ModoOscuroTests(TestCase):
+
     def test_boton_modo_oscuro_existe(self):
         # Aseguramos que la página principal se carga correctamente
         response = self.client.get(reverse('polls:index'))
@@ -218,6 +215,7 @@ class ModoOscuroTests(TestCase):
         self.assertContains(response, 'id="botonModoOscuro"')
 
 class StatisticsViewTests(TestCase):
+
     def test_no_data_shows_zeros(self):
         """
         La pàgina d'estadístiques ha de carregar i mostrar 0 
@@ -274,6 +272,7 @@ class ChoiceModelLastVotedTest(TestCase):
         self.assertContains(response, expected_substring)
 
 class StatsnilViewTests(TestCase):
+
     def test_stats_page_exists_and_uses_correct_template(self):
         """
         La pàgina d'estadístiques ha d'existir (retornar un 200)
@@ -321,6 +320,7 @@ class StatsnilViewTests(TestCase):
         self.assertEqual(response.context["total_choices"], 0)
 
 class AboutPageTest(TestCase):
+
     def test_about_status_code(self):
         url = reverse("polls:about")
         response = self.client.get(url)
@@ -340,6 +340,7 @@ class AboutPageTest(TestCase):
         )
         
 class StatsViewTests(TestCase):
+
     def test_stats_view_no_data(self):
         """Si no hi ha preguntes, mostra zeros."""
         response = self.client.get(reverse("polls:stats"))
@@ -362,6 +363,7 @@ class StatsViewTests(TestCase):
         self.assertContains(response, 'Pregunta amb més vots: "Pregunta 1"')
         
 class ServerTimeViewTests(TestCase):
+
     def test_server_time_returns_valid_response(self):
         """Comprova que la vista retorna codi 200 i contingut HTML correcte."""
         response = self.client.get(reverse('polls:server_time'))  
@@ -379,8 +381,9 @@ class ServerTimeViewTests(TestCase):
         )
 
 class ExcusaViewTests(TestCase):
+
     def test_index_page_returns_200(self):
-	#Comprova que la pàgina principal carrega correctament (HTTP 200).
+	    #Comprova que la pàgina principal carrega correctament (HTTP 200).
         response = self.client.get(reverse('polls:index'))
         self.assertEqual(response.status_code, 200)
 
@@ -393,6 +396,7 @@ class ExcusaViewTests(TestCase):
         self.assertRegex(content, r"<p>.*</p>")
 
 class MotivationPolViewTests(TestCase):
+    
     def test_motivation_page_returns_200(self):
         response = self.client.get(reverse("polls:motivationpol"))
         self.assertEqual(response.status_code, 200)
@@ -403,4 +407,3 @@ class MotivationPolViewTests(TestCase):
         
         self.assertTrue(len(content) > 0)  # Comprova que hi ha text.
 
-# --- FIN: Clases resultantes de la Fusión ---
