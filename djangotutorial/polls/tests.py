@@ -5,14 +5,15 @@ from django.utils import timezone
 from .models import Question, Choice
 import time 
 
+
 class QuestionModelTests(TestCase):
     def test_was_published_recently_with_future_question(self):
         """
         was_published_recently() returns False for questions whose pub_date
         is in the future.
         """
-        time = timezone.now() + datetime.timedelta(days=30)
-        future_question = Question(pub_date=time)
+        time_pub = timezone.now() + datetime.timedelta(days=30)
+        future_question = Question(pub_date=time_pub)
         self.assertIs(future_question.was_published_recently(), False)
 
     def test_was_published_recently_with_old_question(self):
@@ -20,8 +21,8 @@ class QuestionModelTests(TestCase):
         was_published_recently() returns False for questions whose pub_date
         is older than 1 day.
         """
-        time = timezone.now() - datetime.timedelta(days=1, seconds=1)
-        old_question = Question(pub_date=time)
+        time_pub = timezone.now() - datetime.timedelta(days=1, seconds=1)
+        old_question = Question(pub_date=time_pub)
         self.assertIs(old_question.was_published_recently(), False)
 
     def test_was_published_recently_with_recent_question(self):
@@ -29,18 +30,18 @@ class QuestionModelTests(TestCase):
         was_published_recently() returns True for questions whose pub_date
         is within the last day.
         """
-        time = timezone.now() - datetime.timedelta(hours=23, minutes=59, seconds=59)
-        recent_question = Question(pub_date=time)
+        time_pub = timezone.now() - datetime.timedelta(hours=23, minutes=59, seconds=59)
+        recent_question = Question(pub_date=time_pub)
         self.assertIs(recent_question.was_published_recently(), True)
 
 def create_question(question_text, days):
     """
-    Create a question with the given `question_text` and published the
-    given number of `days` offset to now (negative for questions published
+    Create a question with the given question_text and published the
+    given number of days offset to now (negative for questions published
     in the past, positive for questions that have yet to be published).
     """
-    time = timezone.now() + datetime.timedelta(days=days)
-    return Question.objects.create(question_text=question_text, pub_date=time)
+    time_pub = timezone.now() + datetime.timedelta(days=days)
+    return Question.objects.create(question_text=question_text, pub_date=time_pub)
 
 
 class QuestionIndexViewTests(TestCase):
@@ -95,6 +96,7 @@ class QuestionIndexViewTests(TestCase):
         question1 = create_question(question_text="Past question 1.", days=-30)
         question2 = create_question(question_text="Past question 2.", days=-5)
         response = self.client.get(reverse("polls:index"))
+        # Per defecte, Django ordena per data, el més recent primer
         self.assertQuerySetEqual(
             response.context["latest_question_list"],
             [question2, question1],
@@ -143,6 +145,47 @@ class QuestionDetailViewTests(TestCase):
         self.assertContains(response, past_question.question_text)
 
 
+# --- INICIO: Clases resultantes de la Fusión ---
+
+class LastQuestionViewTests(TestCase):
+
+    def test_last_question_no_questions(self):
+        """Si no hay preguntas publicadas, muestra el mensaje correcto."""
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+        self.assertContains(response, "No hay preguntas publicadas todavía.")
+
+    def test_last_question_only_future_question(self):
+        """Si solo existen preguntas futuras, también debe decir que no hay preguntas."""
+        create_question(question_text="Future question", days=5)
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+        self.assertContains(response, "No hay preguntas publicadas todavía.")
+
+    def test_last_question_shows_latest(self):
+        """Debe mostrar la última pregunta publicada."""
+        q1 = create_question("Pregunta antigua", days=-10)
+        q2 = create_question("Pregunta reciente", days=-1)  # Esta es la última publicada
+
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+
+        self.assertContains(response, "Pregunta reciente")
+        self.assertNotContains(response, "Pregunta antigua")
+
+    def test_last_question_multiple_mixed(self):
+        """Ignora preguntas futuras y selecciona la última válida."""
+        q1 = create_question("Antigua", days=-5)
+        q2 = create_question("Reciente válida", days=-1)
+        q3 = create_question("Futura", days=10)
+
+        url = reverse("polls:last_question")
+        response = self.client.get(url)
+
+        self.assertContains(response, "Reciente válida")
+        self.assertNotContains(response, "Futura")
+
+
 class MotivationViewTests(TestCase):
     def test_motivation_page_loads(self):
         """
@@ -165,13 +208,14 @@ class MotivationViewTests(TestCase):
         response = self.client.get(reverse("polls:motivation"))
         contenido = response.content.decode()
         self.assertTrue(any(frase in contenido for frase in frases))
+
 class ModoOscuroTests(TestCase):
     def test_boton_modo_oscuro_existe(self):
         # Aseguramos que la página principal se carga correctamente
-        respuesta = self.client.get(reverse('polls:index'))
-        self.assertEqual(respuesta.status_code, 200)
+        response = self.client.get(reverse('polls:index'))
+        self.assertEqual(response.status_code, 200)
         # Verificamos que el botón del modo oscuro está presente en el HTML
-        self.assertContains(respuesta, 'id="botonModoOscuro"')
+        self.assertContains(response, 'id="botonModoOscuro"')
 
 class StatisticsViewTests(TestCase):
     def test_no_data_shows_zeros(self):
@@ -200,8 +244,6 @@ class ChoiceModelLastVotedTest(TestCase):
         """
         Comprova que el camp last_voted s'actualitza després de guardar un vot.
         """
-        from .models import Question
-        
         q = Question.objects.create(question_text="Test votació", pub_date=timezone.now())
         c = q.choice_set.create(choice_text="Opció A")
         
@@ -217,32 +259,25 @@ class ChoiceModelLastVotedTest(TestCase):
         """
         Comprova que la data de l'últim vot es mostra correctament a la pàgina de resultats.
         """
-        from .models import Question
 
         q = Question.objects.create(question_text="Pregunta Test", pub_date=timezone.now())
         c = q.choice_set.create(choice_text="Opció Prova")
         c.votes += 1
         c.save()
 
-        # El format de la data ha de ser compatible amb la plantilla.
-        expected_time_str = c.last_voted.strftime("%#d %b %Y %H:%M:%S") 
+        expected_time_str = c.last_voted.strftime("%d %b %Y %H:%M:%S")
         url = reverse('polls:results', args=(q.id,))
         response = self.client.get(url)
 
         expected_substring = f"(Darrera votacio: {expected_time_str})"
 
-        self.assertContains(
-            response, 
-            expected_substring, 
-            status_code=200, 
-            msg_prefix=f"La pàgina de resultats de l'enquesta no conté el text esperat de l'últim vot: '{expected_substring}'"
-        )
-        
+        self.assertContains(response, expected_substring)
+
 class StatsnilViewTests(TestCase):
     def test_stats_page_exists_and_uses_correct_template(self):
         """
         La pàgina d'estadístiques ha d'existir (retornar un 200)
-        i fer servir la plantilla 'polls/stats.html'.
+        i fer servir la plantilla 'polls/statsnil.html'.
         """
         response = self.client.get(reverse("polls:statsnil"))
         self.assertEqual(response.status_code, 200)
@@ -357,7 +392,7 @@ class ExcusaViewTests(TestCase):
         # Comprova que hi ha almenys una frase dins el <p>...</p>
         self.assertRegex(content, r"<p>.*</p>")
 
-class MotivationViewTests(TestCase):
+class MotivationPolViewTests(TestCase):
     def test_motivation_page_returns_200(self):
         response = self.client.get(reverse("polls:motivationpol"))
         self.assertEqual(response.status_code, 200)
@@ -367,3 +402,5 @@ class MotivationViewTests(TestCase):
         content = response.content.decode()
         
         self.assertTrue(len(content) > 0)  # Comprova que hi ha text.
+
+# --- FIN: Clases resultantes de la Fusión ---
