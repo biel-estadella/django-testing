@@ -2,6 +2,7 @@ import random
 from django.db.models import F, Sum
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
+from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from django.views import generic
 from django.utils import timezone
@@ -25,7 +26,6 @@ class IndexView(generic.ListView):
     context_object_name = "latest_question_list"
 
     def get_queryset(self):
-        """Return the last five published questions."""
         return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
 
     # Método get_context_data añadido desde upstream
@@ -121,6 +121,14 @@ def vote(request, question_id):
         selected_choice.save()
         return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))
 
+def motivation(request):
+    phrases = [
+        "Never stop learning!",
+        "Keep coding and stay curious!",
+        "Errors are proof that you are trying.",
+    ]
+    return HttpResponse(random.choice(phrases))
+    
 # Función 'last_question' mantenida de HEAD
 def last_question(request):
     """
