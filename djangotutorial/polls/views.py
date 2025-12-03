@@ -1,6 +1,6 @@
 import random
 from django.db.models import F, Sum
-from django.http import HttpResponseRedirect, HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
@@ -8,6 +8,7 @@ from django.views import generic
 from django.utils import timezone
 from .models import Choice, Question
 
+# Función 'statics' añadida desde upstream
 def statics(request):
     total_questions = Question.objects.count()
     total_choices = Choice.objects.count()
@@ -27,7 +28,7 @@ class IndexView(generic.ListView):
     def get_queryset(self):
         return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[:5]
 
-    
+    # Método get_context_data añadido desde upstream
     def get_context_data(self, **kwargs):
         """
         Afegeix variables extra al context del template.
@@ -47,12 +48,9 @@ class IndexView(generic.ListView):
         context["current_time"] = timezone.now()
         context["excusa"] = random.choice(EXCUSES)
         return context
-        
-    
-
 
 class DetailView(generic.DetailView):
-    model = Question 
+    model = Question
     def get_context_data(self, **kwargs):
         """
         Afegeix variables extra al context del template.
@@ -65,8 +63,9 @@ class DetailView(generic.DetailView):
     template_name = "polls/detail.html"
 
     def get_queryset(self):
-        
+        """Excludes any questions that aren't published yet."""
         return Question.objects.filter(pub_date__lte=timezone.now())
+
 
 class ResultsView(generic.DetailView):
     model = Question
@@ -101,7 +100,8 @@ class MotivationpolView(generic.TemplateView):
         frase = random.choice(frases)
         context['frase'] = frase
 
-        return context    
+        return context
+
 
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
@@ -129,6 +129,21 @@ def motivation(request):
     ]
     return HttpResponse(random.choice(phrases))
     
+# Función 'last_question' mantenida de HEAD
+def last_question(request):
+    """
+    Devuelve la última pregunta publicada.
+    Si no hay preguntas, devuelve un mensaje.
+    """
+    last_q = Question.objects.filter(pub_date__lte=timezone.now()).order_by('-pub_date').first()
+
+    if last_q:
+        return HttpResponse(f"Última pregunta publicada: {last_q.question_text}")
+
+    return HttpResponse("No hay preguntas publicadas todavía.")
+
+# Nuevas clases de Upstream
+
 class MotivationView(generic.TemplateView):
     template_name = "polls/motivationRosales.html"
 
@@ -176,7 +191,7 @@ class AboutView(generic.TemplateView):
         # Afegeix la nova variable de context amb l'hora actual
         context["current_time"] = timezone.now()
         return context
-    
+
 class StatsView(generic.TemplateView):
     template_name = "polls/stats-biel.html"
 
@@ -185,7 +200,7 @@ class StatsView(generic.TemplateView):
 
         # 1. Total de preguntes
         total_questions = Question.objects.count()
-        	        
+
         # 2. Total de vots (suma de tots els vots de totes les opcions)
         total_votes = Choice.objects.aggregate(total=Sum("votes"))["total"] or 0
 
@@ -208,14 +223,14 @@ class StatsView(generic.TemplateView):
 
 class TimeView(generic.TemplateView):
     template_name = "polls/time.html"
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         current_time = timezone.now().strftime("%Y-%m-%d %H:%M:%S")
-        
+
         context.update({
             "time":current_time,
             "current_time" : timezone.now()
         })
-        
+
         return context
