@@ -17,3 +17,8 @@ Primer, creeu un entorn virtual python. Després:
 #### Testing
 
 Per executar els tests: `python3 manage.py test polls`.
+
+### ATENCIÓ: Després de fer PULL
+
+Recordeu que potser és necessari instal·lar nous requeriments i executar migracions (punts 2 i 3).
+
