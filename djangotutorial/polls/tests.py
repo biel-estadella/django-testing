@@ -324,3 +324,30 @@ class MotivationPolViewTests(TestCase):
         
         self.assertTrue(len(content) > 0)  # Comprova que hi ha text.
 
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from selenium.webdriver.common.by import By
+from selenium.webdriver.firefox.webdriver import WebDriver
+
+class MySeleniumTests(StaticLiveServerTestCase):
+    fixtures = ["user-data.json"]
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.selenium = WebDriver()
+        cls.selenium.implicitly_wait(10)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.selenium.quit()
+        super().tearDownClass()
+
+    def test_login(self):
+        self.selenium.get(f"{self.live_server_url}/admin/login/")
+        username_input = self.selenium.find_element(By.NAME, "username")
+        username_input.send_keys("admin")
+        password_input = self.selenium.find_element(By.NAME, "password")
+        password_input.send_keys("power")
+        time.sleep(2)
+        self.selenium.find_element(By.XPATH, '//input[@value="Log in"]').click()
+        time.sleep(2)
